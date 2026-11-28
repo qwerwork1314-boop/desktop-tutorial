@@ -1,0 +1,80 @@
+name: Build unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths-ignore:
+      - "**.md"
+
+concurrency:
+  group: build-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build LanTransfer.ipa
+    runs-on: macos-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show toolchain versions
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build Release app (unsigned)
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project LanTransfer.xcodeproj \
+            -scheme LanTransfer \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CONFIGURATION_BUILD_DIR="$GITHUB_WORKSPACE/build/Release-iphoneos" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean build 2>&1 | tee "$RUNNER_TEMP/xcodebuild.log"
+
+      - name: Package LanTransfer.ipa
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP_PATH="build/Release-iphoneos/LanTransfer.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "::error::$APP_PATH was not produced"
+            exit 1
+          fi
+          rm -rf Payload LanTransfer.ipa
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry LanTransfer.ipa Payload
+          ls -lh LanTransfer.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LanTransfer-ipa
+          path: LanTransfer.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-log
+          path: ${{ runner.temp }}/xcodebuild.log
+          if-no-files-found: ignore

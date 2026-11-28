@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "區網傳輸";
+"NSLocalNetworkUsageDescription" = "「區網傳輸」會在區域網路上執行小型網頁伺服器，讓同一個 Wi-Fi 中的電腦可以將檔案上傳到這部 iPhone。";
+"NSPhotoLibraryAddUsageDescription" = "當你點選「儲存到照片」時，「區網傳輸」會將收到的照片與影片儲存到你的照片圖庫。";

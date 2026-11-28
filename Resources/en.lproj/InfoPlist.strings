@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "LAN Transfer";
+"NSLocalNetworkUsageDescription" = "LAN Transfer runs a small web server on your local network so computers on the same Wi-Fi can upload files to this iPhone.";
+"NSPhotoLibraryAddUsageDescription" = "LAN Transfer saves received photos and videos to your Photo Library when you tap “Save to Photos”.";
