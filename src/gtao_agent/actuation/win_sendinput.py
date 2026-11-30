@@ -36,6 +36,18 @@ SCAN_CODES: dict[Key, tuple[bool, int]] = {
     Key.ENTER_VEHICLE: (False, 0x21),  # F
     Key.CONTEXT: (False, 0x12),  # E
     Key.CROUCH: (False, 0x1D),  # LCtrl
+    Key.VEH_ACCEL: (False, 0x11),
+    Key.VEH_BRAKE: (False, 0x1F),
+    Key.VEH_LEFT: (False, 0x1E),
+    Key.VEH_RIGHT: (False, 0x20),
+    Key.HELI_UP: (False, 0x11),
+    Key.HELI_DOWN: (False, 0x1F),
+    Key.HELI_YAW_LEFT: (False, 0x1E),
+    Key.HELI_YAW_RIGHT: (False, 0x20),
+    Key.HELI_PITCH_FWD: (False, 0x48),  # numpad 8 (non-extended)
+    Key.HELI_PITCH_BACK: (False, 0x4C),  # numpad 5
+    Key.HELI_ROLL_LEFT: (False, 0x4B),  # numpad 4
+    Key.HELI_ROLL_RIGHT: (False, 0x4D),  # numpad 6
 }
 
 INPUT_KEYBOARD = 1
@@ -47,6 +59,7 @@ KEYEVENTF_SCANCODE = 0x0008
 class WindowsSendInputActuator(ActuatorBackend):  # pragma: no cover - Windows only
     name = "win_sendinput"
     verification = Verification.UNVERIFIED
+    supports_analog = False
 
     def __init__(self) -> None:
         if sys.platform != "win32":

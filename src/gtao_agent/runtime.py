@@ -239,6 +239,9 @@ class AgentRuntime:
 def build_runtime(cfg: AgentConfig, clock: Clock | None = None) -> AgentRuntime:
     """Factory used by the CLI/dashboard/MCP server."""
     clock = clock or SystemClock()
+    is_sim = cfg.capture.startswith("sim")
+    if is_sim and cfg.actuator != "dry_run":
+        raise ValueError("simulated capture sources require actuator='dry_run'")
     if cfg.ocr == "sim_oracle" and cfg.capture != "sim":
         raise ValueError("ocr='sim_oracle' is only valid with capture='sim'")
     layout = HudLayout.load(cfg.layout_path)
@@ -252,7 +255,21 @@ def build_runtime(cfg: AgentConfig, clock: Clock | None = None) -> AgentRuntime:
     else:
         ocr = make_default_ocr()
 
-    if cfg.capture == "sim":
+    sim_backend: DryRunActuator | None = None
+    if cfg.capture in ("sim_drive", "sim_heli"):
+        from gtao_agent.sim.vehicle_sim import DrivingSim, HeliSim, demo_route
+
+        sim_backend = DryRunActuator(clock.monotonic, analog=True)
+        if cfg.capture == "sim_drive":
+            frames = DrivingSim(clock.monotonic, sim_backend, demo_route().route, layout)
+        else:
+            frames = HeliSim(clock.monotonic, sim_backend, (450.0, 700.0), layout, start_heading=160.0)
+    elif cfg.capture == "sim_fingerprint":
+        from gtao_agent.sim.fingerprint_sim import FingerprintGame
+
+        fp = FingerprintGame(clock.monotonic, layout, distort=True)
+        frames, on_key = fp, fp.on_key
+    elif cfg.capture == "sim":
         from gtao_agent.sim.game import SimulatedGame
 
         game = SimulatedGame(clock.monotonic, layout)
@@ -277,7 +294,13 @@ def build_runtime(cfg: AgentConfig, clock: Clock | None = None) -> AgentRuntime:
         frames = CaptureCardFrameSource(clock.monotonic, cfg.capture_device)
 
     backend: ActuatorBackend
-    if cfg.actuator == "win_sendinput":
+    if sim_backend is not None:
+        backend = sim_backend
+    elif cfg.actuator == "vgamepad":
+        from gtao_agent.actuation.vgamepad_backend import VGamepadActuator
+
+        backend = VGamepadActuator()
+    elif cfg.actuator == "win_sendinput":
         from gtao_agent.actuation.win_sendinput import WindowsSendInputActuator
 
         backend = WindowsSendInputActuator()

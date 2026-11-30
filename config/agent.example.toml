@@ -1,12 +1,14 @@
 # gtao-agent configuration example.  Copy to agent.toml and adjust.
 locale = "en-US"            # en-US | zh-TW
 
-# Capture: sim (built-in simulator) | replay (fixture dir) | dxgi (Windows desktop duplication) | capture_card
+# Capture: sim (menu simulator) | sim_drive | sim_heli | sim_fingerprint (Phase 2 simulators)
+#          | replay (fixture dir) | dxgi (Windows desktop duplication) | capture_card
 capture = "sim"
 # replay_dir = "fixtures/my_recordings"
 # capture_device = 0
 
-# Actuator: dry_run (records only) | win_sendinput (Windows scan codes; Story Mode / local testing)
+# Actuator: dry_run (records only) | win_sendinput (Windows scan codes, keyboard only)
+#           | vgamepad (virtual Xbox 360 pad via ViGEmBus: analog driving/flight)
 actuator = "dry_run"
 
 ocr = "auto"                # auto | tesseract | none | sim_oracle (sim only)

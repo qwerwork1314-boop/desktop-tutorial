@@ -27,6 +27,9 @@ class ActuationBlocked(RuntimeError):
 class ActuatorBackend(ABC):
     name: str = "abstract"
     verification: Verification = Verification.STUB
+    #: True when ``set_axis`` produces real analog input (gamepad); otherwise analog
+    #: commands are converted to key pulses by ``actuation.control.ControlOutput``.
+    supports_analog: bool = False
 
     @abstractmethod
     def key_down(self, key: Key) -> None: ...

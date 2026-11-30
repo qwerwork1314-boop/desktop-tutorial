@@ -60,3 +60,23 @@
   flows through real Tesseract when it is installed.
 * Real-capture fixture sets (`origin: "recorded"`) plug into `ReplayFrameSource`
   without code changes.
+
+## Phase 2 controllers
+
+```
+frame ─► minimap crop ─┬─ gps_heading (route ring)  ─► PD steer ───┐
+                       ├─ objective blip (bearing, distance, pinned)  ├─► ControlOutput ─► GuardedActuator
+                       ├─ altimeter marker (aircraft)  ─► PI altitude ┤     (analog axes, or
+                       └─ map motion (lagged frame diff) ─► stuck det ┘      sigma-delta key pulses)
+```
+
+* The controllers run as ordinary macros (`run_macro`) inside the single skill slot.
+  The safety gate, E-Stop and cancel therefore apply on every control tick, and
+  every channel is released to neutral on exit.
+* `ControlOutput` keeps controllers backend-agnostic. A virtual gamepad gets real
+  analog values. A keyboard gets a deterministic pulse train whose average equals
+  the command.
+* The simulators (`sim/vehicle_sim.py`, `sim/fingerprint_sim.py`) integrate physics
+  up to the current time *before* every input change, through
+  `DryRunActuator.pre_change`. A sequence of inputs between two frames is therefore
+  simulated faithfully.

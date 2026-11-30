@@ -69,6 +69,16 @@ class MenuLayout(BaseModel):
     row_max_v: int = 120  # unselected rows are dark translucent
 
 
+class FingerprintLayout(BaseModel):
+    """Cayo Perico fingerprint cloner screen (UNVERIFIED positions)."""
+
+    target: NRect = NRect(x=0.560, y=0.180, w=0.220, h=0.640)  # full target print (right)
+    clone: NRect = NRect(x=0.220, y=0.180, w=0.220, h=0.640)  # 8 cyclable strips (left)
+    selector: NRect = NRect(x=0.205, y=0.180, w=0.008, h=0.640)  # bright marker beside the selected strip
+    rows: int = 8
+    variants: int = 8
+
+
 class HudLayout(BaseModel):
     name: str = "gta5_16x9_default"
     verification: Verification = Verification.UNVERIFIED
@@ -76,6 +86,15 @@ class HudLayout(BaseModel):
     minimap: NRect = NRect(x=0.0145, y=0.773, w=0.141, h=0.170)
     #: player arrow position inside the minimap (fractions of minimap rect)
     minimap_player: tuple[float, float] = (0.5, 0.62)
+    #: aircraft altimeter bar drawn at the minimap's left edge (fractions of minimap rect)
+    altimeter: NRect = NRect(x=0.0, y=0.0, w=0.035, h=1.0)
+    #: objective blip colours (HSV ranges): yellow mission blip, green pickup/destination
+    blip_hsv: list[tuple[tuple[int, int, int], tuple[int, int, int]]] = Field(
+        default_factory=lambda: [
+            ((18, 120, 150), (32, 255, 255)),
+            ((50, 120, 120), (75, 255, 255)),
+        ]
+    )
     health: BarSpec = BarSpec(
         rect=NRect(x=0.0150, y=0.9480, w=0.0690, h=0.0074),
         filled_bgr=[(93, 173, 100), (60, 60, 190)],
@@ -97,6 +116,7 @@ class HudLayout(BaseModel):
             ((18, 120, 150), (32, 255, 255)),  # yellow mission route
         ]
     )
+    fingerprint: FingerprintLayout = Field(default_factory=FingerprintLayout)
     interaction_menu: MenuLayout = MenuLayout(
         x=0.0145, width=0.225, title_y=0.105, title_h=0.0296, rows_top=0.1346, row_h=0.0296
     )

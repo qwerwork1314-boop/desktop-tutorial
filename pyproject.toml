@@ -18,7 +18,7 @@ dependencies = [
 [project.optional-dependencies]
 mcp = ["mcp>=2.0,<3"]
 ocr = ["pytesseract>=0.3.10"]
-windows = ["dxcam>=0.0.5; sys_platform == 'win32'", "pynput>=1.8; sys_platform == 'win32'", "pillow>=10"]
+windows = ["dxcam>=0.0.5; sys_platform == 'win32'", "vgamepad>=0.1; sys_platform == 'win32'", "pynput>=1.8; sys_platform == 'win32'", "pillow>=10"]
 dashboard = ["pillow>=10"]
 dev = ["pytest>=8", "mypy>=1.10", "ruff>=0.5", "pillow>=10", "pytesseract>=0.3.10", "mcp>=2.0,<3"]
 
@@ -43,7 +43,7 @@ warn_unused_ignores = false
 files = ["src/gtao_agent"]
 
 [[tool.mypy.overrides]]
-module = ["pytesseract", "dxcam", "pynput", "pynput.*", "PIL", "PIL.*"]
+module = ["pytesseract", "vgamepad", "dxcam", "pynput", "pynput.*", "PIL", "PIL.*"]
 ignore_missing_imports = true
 
 [tool.ruff]

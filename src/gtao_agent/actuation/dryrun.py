@@ -14,7 +14,13 @@ class DryRunActuator(ActuatorBackend):
     name = "dry_run"
     verification = Verification.SYNTHETIC_VERIFIED
 
-    def __init__(self, now: Callable[[], float], on_key_down: Callable[[Key], None] | None = None) -> None:
+    def __init__(
+        self, now: Callable[[], float], on_key_down: Callable[[Key], None] | None = None, analog: bool = True
+    ) -> None:
+        self.supports_analog = analog
+        #: called *before* any input changes (simulators integrate physics up to "now"
+        #: with the previous inputs so no input interval is lost)
+        self.pre_change: list[Callable[[], None]] = []
         self._now = now
         self._lock = threading.Lock()
         self.events: list[InputEvent] = []
@@ -23,6 +29,7 @@ class DryRunActuator(ActuatorBackend):
         self._on_key_down = on_key_down
 
     def key_down(self, key: Key) -> None:
+        self._notify()
         with self._lock:
             self.events.append(InputEvent(self._now(), "down", key.value))
             self.down.add(key)
@@ -30,20 +37,35 @@ class DryRunActuator(ActuatorBackend):
             self._on_key_down(key)
 
     def key_up(self, key: Key) -> None:
+        self._notify()
         with self._lock:
             self.events.append(InputEvent(self._now(), "up", key.value))
             self.down.discard(key)
 
     def set_axis(self, axis: Axis, value: float) -> None:
+        self._notify()
         with self._lock:
             self.events.append(InputEvent(self._now(), "axis", axis.value, value))
             self.axes[axis] = value
 
     def release_all(self) -> None:
+        self._notify()
         with self._lock:
             self.events.append(InputEvent(self._now(), "release_all", "*"))
             self.down.clear()
             self.axes = {a: 0.0 for a in self.axes}
+
+    def _notify(self) -> None:
+        for cb in self.pre_change:
+            cb()
+
+    def is_down(self, key: Key) -> bool:
+        with self._lock:
+            return key in self.down
+
+    def axis(self, axis: Axis) -> float:
+        with self._lock:
+            return self.axes.get(axis, 0.0)
 
     def taps(self) -> list[str]:
         with self._lock:

@@ -7,6 +7,7 @@ import json
 import logging
 import sys
 import threading
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -159,6 +160,8 @@ def cmd_selftest(args: argparse.Namespace) -> int:
     from gtao_agent.mcp_server.skills import SkillFacade
     from gtao_agent.runtime import build_runtime
 
+    if args.phase2:
+        return _selftest_phase2()
     cfg = AgentConfig(
         capture="sim", ocr="tesseract" if args.tesseract else "sim_oracle", db_path=Path(":memory:")
     )
@@ -172,10 +175,34 @@ def cmd_selftest(args: argparse.Namespace) -> int:
         "invite_only": f.ensure_invite_only_session(300)["outcome"],
         "register_ceo": f.manage_org_and_vehicle("register_ceo")["outcome"],
         "eat_snack": f.eat_snack_or_armor("snack")["outcome"],
-        "navigate_stub": f.navigate_to_objective("drive", False, 10)["outcome"],
+        "navigate_foot_stub": f.navigate_to_objective("foot", False, 10)["outcome"],
     }
     print(json.dumps(out, indent=1, default=str))
     return 0 if out["invite_only"] == "ok" and out["eat_snack"] == "ok" else 1
+
+
+def _selftest_phase2() -> int:
+    from gtao_agent.config import AgentConfig
+    from gtao_agent.core.clock import FakeClock
+    from gtao_agent.mcp_server.skills import SkillFacade
+    from gtao_agent.runtime import build_runtime
+
+    out: dict[str, Any] = {"note": "SIMULATED vehicles/minigame + dry-run actuator; not the real game"}
+    ok = True
+    runs: tuple[tuple[str, Callable[[SkillFacade], dict[str, Any]]], ...] = (
+        ("sim_drive", lambda f: f.navigate_to_objective("drive", False, 240)),
+        ("sim_heli", lambda f: f.navigate_to_objective("heli", False, 300)),
+        ("sim_fingerprint", lambda f: f.solve_minigame("cayo_fingerprint", 120)),
+    )
+    for capture, call in runs:
+        rt = build_runtime(AgentConfig(capture=capture, ocr="none", db_path=Path(":memory:")), FakeClock())
+        rt.governor.resume(None)
+        res = call(SkillFacade(rt))
+        rt.stop()
+        out[capture] = {"outcome": res["outcome"], "detail": res["detail"], "data": res["data"]}
+        ok = ok and res["outcome"] == "ok"
+    print(json.dumps(out, indent=1, default=str))
+    return 0 if ok else 1
 
 
 def cmd_goal(args: argparse.Namespace) -> int:
@@ -230,6 +257,9 @@ def main(argv: list[str] | None = None) -> int:
     st = add("selftest", cmd_selftest, "run macros against the built-in simulator")
     st.add_argument(
         "--tesseract", action="store_true", help="use real Tesseract OCR instead of the sim oracle"
+    )
+    st.add_argument(
+        "--phase2", action="store_true", help="run driving, helicopter and fingerprint solver sims"
     )
     g = add("goal", cmd_goal, "parse a natural-language command into a GoalContract")
     g.add_argument("text")

@@ -53,8 +53,9 @@ def test_skills_blocked_until_human_resumes(rt):
 def test_stubs_are_explicit(rt):
     f = SkillFacade(rt)
     for res in (
-        f.navigate_to_objective("heli", False, 10),
-        f.solve_minigame("cayo_fingerprint", 10),
+        f.navigate_to_objective("foot", False, 10),
+        f.navigate_to_objective("drive", True, 10),
+        f.solve_minigame("casino_fingerprint", 10),
         f.configure_heist_board("cayo_perico", "stealth", "{}", "{}"),
         f.handle_mission_failure("quick_restart"),
         f.manage_org_and_vehicle("call_mechanic"),
@@ -152,7 +153,7 @@ def test_mcp_server_contract(rt):
         } <= resources
         templates = {t.uri_template for t in await server.list_resource_templates()}
         assert "gtao://memory/history/{heist_id}" in templates
-        res = await server.call_tool("solve_minigame", {"type": "cayo_fingerprint"})
+        res = await server.call_tool("solve_minigame", {"type": "casino_fingerprint"})
         payload = json.loads(res.content[0].text)
         assert payload["outcome"] == "stub"
         res = await server.call_tool("manage_org_and_vehicle", {"action": "spawn_kosatka"})
@@ -163,3 +164,29 @@ def test_mcp_server_contract(rt):
         assert status["safety"]["paused"] is True
 
     asyncio.run(go())
+
+
+@pytest.mark.parametrize(
+    ("capture", "call"),
+    [
+        ("sim_drive", lambda f: f.navigate_to_objective("drive", False, 240)),
+        ("sim_heli", lambda f: f.navigate_to_objective("heli", False, 300)),
+        ("sim_fingerprint", lambda f: f.solve_minigame("cayo_fingerprint", 120)),
+    ],
+)
+def test_phase2_skills_through_facade(capture, call):
+    r = build_runtime(AgentConfig(capture=capture, ocr="none", db_path=Path(":memory:")), FakeClock())
+    try:
+        f = SkillFacade(r)
+        assert call(f)["outcome"] == "blocked"  # runtime starts paused
+        r.governor.resume(None)
+        res = call(f)
+        assert res["outcome"] == "ok", res["detail"]
+        assert res["verification"] == "UNVERIFIED"
+    finally:
+        r.stop()
+
+
+def test_sim_capture_requires_dry_run():
+    with pytest.raises(ValueError):
+        build_runtime(AgentConfig(capture="sim_drive", actuator="win_sendinput", db_path=Path(":memory:")))

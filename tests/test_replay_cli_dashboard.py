@@ -50,7 +50,7 @@ def test_cli_goal_and_codex_config(capsys):
 def test_cli_selftest(capsys):
     assert main(["selftest"]) == 0
     out = json.loads(capsys.readouterr().out)
-    assert out["invite_only"] == "ok" and out["navigate_stub"] == "stub"
+    assert out["invite_only"] == "ok" and out["navigate_foot_stub"] == "stub"
 
 
 def test_cli_calibrate(tmp_path, capsys):

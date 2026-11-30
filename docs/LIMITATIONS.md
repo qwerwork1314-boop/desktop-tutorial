@@ -1,4 +1,4 @@
-# Verification status & known limitations (Phase 1)
+# Verification status & known limitations (Phases 1–2)
 
 Status legend:
 
@@ -38,7 +38,14 @@ while this was built.
 | MCP server (official `mcp` SDK 2.x) | SYNTHETIC_VERIFIED | Tools and resources are exercised in-process. Not yet exercised from a real Codex client. |
 | Dashboard view-model | SYNTHETIC_VERIFIED | |
 | Tkinter dashboard | SYNTHETIC_VERIFIED | Built and refreshed under Xvfb on Linux. Not yet run on Windows. |
-| `navigate_to_objective`, `solve_minigame` | STUB | Phase 2 |
+| ControlOutput (analog axes / sigma-delta key pulses) | SYNTHETIC_VERIFIED | The average duty cycle matches the command. Key pulses switch at the control rate (15 Hz), so whether GTA's input smoothing makes keyboard steering acceptable is unverified. |
+| Virtual gamepad backend (`vgamepad` / ViGEmBus) | UNVERIFIED | Windows plus a driver. Not run here. The button mapping for menus on a pad is an assumption. |
+| Minimap objective blip, altimeter, map-motion detectors | SYNTHETIC_VERIFIED | Assumes a heading-up radar, a yellow or green round blip, and an altimeter bar with a white marker on the radar's left edge. All unverified. In the real game the radar zoom changes with speed and in aircraft, which changes what "distance" means. |
+| Driving controller (`drive_to_objective`) | SYNTHETIC_VERIFIED in sim / UNVERIFIED in game | Follows the GPS route with PD steering, checks for arrival at the blip, and recovers from being stuck (no map motion while throttling → reverse with counter-steer). **No traffic, pedestrian or obstacle avoidance and no lane keeping:** it only follows the route line. The kinematic car model is not GTA's handling. |
+| Helicopter controller (`fly_to_objective`) | SYNTHETIC_VERIFIED in sim / UNVERIFIED in game | Phases: takeoff, cruise, approach, descend, landed. Tested with keyboard and analog input and with wind. **No landing-zone safety check** (slopes, water, rooftops, trees) and no terrain or building avoidance: it flies straight to the blip at cruise altitude. |
+| Cayo fingerprint solver (`solve_cayo_fingerprint`) | SYNTHETIC_VERIFIED in sim / UNVERIFIED in game | Uses normalised cross-correlation per strip, against blurred, noisy and shifted synthetic strips. Screen positions, the selected-strip marker, the key bindings and the submit key are assumptions about the real minigame. The real minigame also has a timer and limited attempts, which the solver does not model. |
+| `navigate_to_objective` foot/swim, `stealth=true` | STUB | Phase 3 |
+| `solve_minigame`: casino_fingerprint, keypad, plasma_cutter | STUB | Phase 3 |
 | `execute_combat_or_stealth` | STUB | Only its `auto_snacks` flag works (it toggles the snack/armor policy). Phase 3. |
 | `configure_heist_board`, `handle_mission_failure` | STUB | Phase 3 |
 | Phone actions (`call_mechanic`, `claim_mmi`) | STUB | Phase 2 |
@@ -50,12 +57,14 @@ while this was built.
 * Keeping the player from being kicked for AFK. The watchdog warns and does nothing
   else.
 
-## Known gaps to close before Phase 2
+## Known gaps to close before Phase 3
 
 1. Record real captures (1080p, 1440p, 21:9) with ground-truth labels. Save them as
    `origin: "recorded"` fixture sets, recalibrate `HudLayout`, and promote detectors to
    CAPTURE_VERIFIED.
 2. Batch the menu OCR, for example by reading only the newly revealed row while
    scrolling.
-3. Add a virtual-gamepad backend for analog steering and flight.
-4. Classify alert and error screens (Rockstar services, transaction failures) with OCR.
+3. Classify alert and error screens (Rockstar services, transaction failures) with OCR.
+4. Record real drives, flights and fingerprint screens to tune the controller gains
+   and the minigame layout. Every controller gain in this repository was tuned
+   against the simulators only.

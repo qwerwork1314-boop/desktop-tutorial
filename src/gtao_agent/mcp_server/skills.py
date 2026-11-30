@@ -171,17 +171,41 @@ class SkillFacade:
         return self._record("eat_snack_or_armor", {"item": item}, res.to_dict(), t0)
 
     def navigate_to_objective(self, transport: str, stealth: bool, timeout_sec: float) -> dict[str, Any]:
+        t0 = time.perf_counter()
         args = {"transport": transport, "stealth": stealth, "timeout_sec": timeout_sec}
-        return self._record(
-            "navigate_to_objective",
-            args,
-            _stub(
+        if stealth:
+            return self._record(
                 "navigate_to_objective",
-                "Phase 2",
-                "GPS heading is perceived (player_state.gps_heading_deg) but no driving/flight controller exists yet.",
-            ),
-            time.perf_counter(),
-        )
+                args,
+                _stub(
+                    "navigate_to_objective(stealth=True)",
+                    "Phase 3",
+                    "Vision-cone-aware stealth routing does not exist yet.",
+                ),
+                t0,
+            )
+        if transport == "drive":
+            from gtao_agent.controllers.driving import drive_to_objective
+
+            res = self.rt.run_skill(
+                "navigate:drive", lambda ctx: drive_to_objective(ctx, timeout_s=timeout_sec)
+            )
+        elif transport == "heli":
+            from gtao_agent.controllers.flight import fly_to_objective
+
+            res = self.rt.run_skill("navigate:heli", lambda ctx: fly_to_objective(ctx, timeout_s=timeout_sec))
+        else:
+            return self._record(
+                "navigate_to_objective",
+                args,
+                _stub(
+                    f"navigate_to_objective({transport})",
+                    "Phase 3",
+                    "Only 'drive' and 'heli' are implemented.",
+                ),
+                t0,
+            )
+        return self._record("navigate_to_objective", args, res.to_dict(), t0)
 
     def execute_combat_or_stealth(self, mode: str, auto_snacks: bool, timeout_sec: float) -> dict[str, Any]:
         if auto_snacks != self.rt.survival.cfg.enabled:
@@ -198,9 +222,20 @@ class SkillFacade:
         )
 
     def solve_minigame(self, type: str, timeout_sec: float) -> dict[str, Any]:  # noqa: A002 - MCP contract name
-        return self._record(
-            "solve_minigame", {"type": type}, _stub("solve_minigame", "Phase 2"), time.perf_counter()
+        t0 = time.perf_counter()
+        if type != "cayo_fingerprint":
+            return self._record(
+                "solve_minigame",
+                {"type": type},
+                _stub(f"solve_minigame({type})", "Phase 3", "Only 'cayo_fingerprint' is implemented."),
+                t0,
+            )
+        from gtao_agent.minigames.cayo_fingerprint import solve_cayo_fingerprint
+
+        res = self.rt.run_skill(
+            "minigame:cayo_fingerprint", lambda ctx: solve_cayo_fingerprint(ctx, timeout_s=timeout_sec)
         )
+        return self._record("solve_minigame", {"type": type}, res.to_dict(), t0)
 
     def configure_heist_board(
         self, heist_id: str, approach: str, targets_json: str, cuts_json: str

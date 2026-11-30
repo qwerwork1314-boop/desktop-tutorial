@@ -29,6 +29,20 @@ class Key(StrEnum):
     ENTER_VEHICLE = "enter_vehicle"  # F
     CONTEXT = "context"  # E
     CROUCH = "crouch"  # Left Ctrl
+    # vehicle (default PC bindings)
+    VEH_ACCEL = "veh_accel"  # W
+    VEH_BRAKE = "veh_brake"  # S (brake / reverse)
+    VEH_LEFT = "veh_left"  # A
+    VEH_RIGHT = "veh_right"  # D
+    # helicopter (default PC bindings)
+    HELI_UP = "heli_up"  # W
+    HELI_DOWN = "heli_down"  # S
+    HELI_YAW_LEFT = "heli_yaw_left"  # A
+    HELI_YAW_RIGHT = "heli_yaw_right"  # D
+    HELI_PITCH_FWD = "heli_pitch_fwd"  # Numpad 8
+    HELI_PITCH_BACK = "heli_pitch_back"  # Numpad 5
+    HELI_ROLL_LEFT = "heli_roll_left"  # Numpad 4
+    HELI_ROLL_RIGHT = "heli_roll_right"  # Numpad 6
 
 
 class Axis(StrEnum):

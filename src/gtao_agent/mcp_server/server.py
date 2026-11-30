@@ -95,7 +95,9 @@ def build_server(facade: SkillFacade) -> Any:
     async def eat_snack_or_armor(item: Literal["snack", "armor"]) -> dict[str, Any]:
         return await anyio.to_thread.run_sync(facade.eat_snack_or_armor, item)
 
-    @server.tool(description="STUB (Phase 2): travel to the current objective.")
+    @server.tool(
+        description="Travel to the objective blip: transport=drive (GPS route following + unstuck) or heli (takeoff, cruise, land on blip). foot/swim and stealth=true are stubs. UNVERIFIED on the real game."
+    )
     async def navigate_to_objective(
         transport: Literal["drive", "heli", "foot", "swim"], stealth: bool = False, timeout_sec: float = 300.0
     ) -> dict[str, Any]:
@@ -109,7 +111,9 @@ def build_server(facade: SkillFacade) -> Any:
     ) -> dict[str, Any]:
         return facade.execute_combat_or_stealth(mode, auto_snacks, timeout_sec)
 
-    @server.tool(description="STUB (Phase 2): local CV minigame solvers.")
+    @server.tool(
+        description="Local CV minigame solvers: cayo_fingerprint implemented (UNVERIFIED on the real game); others are stubs."
+    )
     async def solve_minigame(
         type: Literal["cayo_fingerprint", "casino_fingerprint", "keypad", "plasma_cutter"],  # noqa: A002
         timeout_sec: float = 120.0,

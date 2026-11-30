@@ -46,10 +46,12 @@ class CodexSettings(BaseModel):
 
 class AgentConfig(BaseModel):
     locale: Literal["en-US", "zh-TW"] = "en-US"
-    capture: Literal["sim", "replay", "dxgi", "capture_card"] = "sim"
+    capture: Literal["sim", "sim_drive", "sim_heli", "sim_fingerprint", "replay", "dxgi", "capture_card"] = (
+        "sim"
+    )
     replay_dir: Path | None = None
     capture_device: int = 0
-    actuator: Literal["dry_run", "win_sendinput"] = "dry_run"
+    actuator: Literal["dry_run", "win_sendinput", "vgamepad"] = "dry_run"
     layout_path: Path | None = None
     db_path: Path = Path("gtao_agent.sqlite3")
     tick_hz: float = Field(30.0, gt=0, le=120)
