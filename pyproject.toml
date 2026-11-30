@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gtao-agent"
+version = "0.1.0"
+description = "External-only (zero-injection) perception/actuation/orchestration framework for GTA V - Phase 1"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = [
+  "numpy>=1.26",
+  "opencv-python-headless>=4.9",
+  "pydantic>=2.6",
+]
+
+[project.optional-dependencies]
+mcp = ["mcp>=2.0,<3"]
+ocr = ["pytesseract>=0.3.10"]
+windows = ["dxcam>=0.0.5; sys_platform == 'win32'", "pynput>=1.8; sys_platform == 'win32'", "pillow>=10"]
+dashboard = ["pillow>=10"]
+dev = ["pytest>=8", "mypy>=1.10", "ruff>=0.5", "pillow>=10", "pytesseract>=0.3.10", "mcp>=2.0,<3"]
+
+[project.scripts]
+gtao-agent = "gtao_agent.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+gtao_agent = ["i18n/*.json", "data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+warn_unused_ignores = false
+files = ["src/gtao_agent"]
+
+[[tool.mypy.overrides]]
+module = ["pytesseract", "dxcam", "pynput", "pynput.*", "PIL", "PIL.*"]
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 110
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+ignore = ["E501"]

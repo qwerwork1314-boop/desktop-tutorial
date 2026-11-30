@@ -1,0 +1,22 @@
+{
+  "_comment": "Menu label paths used by UI macros. UNVERIFIED: written from public knowledge of GTA Online menus, not validated against captures. Labels are fuzzy-matched; edit to match your game version/language (English UI assumed).",
+  "verification": "UNVERIFIED",
+  "interaction_menu": {
+    "root_title": "Interaction Menu",
+    "actions": {
+      "eat_snack": ["Inventory", "Snacks", "EgoChaser"],
+      "equip_armor": ["Inventory", "Body Armor", "Super Heavy Armor"],
+      "register_ceo": ["SecuroServ CEO", "Register as a CEO"],
+      "register_mc": ["Motorcycle Club", "Start a Motorcycle Club"],
+      "retire_ceo": ["SecuroServ CEO", "Retire"],
+      "spawn_kosatka": ["Services", "Request Kosatka"],
+      "spawn_sparrow": ["Services", "Request Sparrow"],
+      "request_personal_vehicle": ["Vehicles", "Request Personal Vehicle"]
+    }
+  },
+  "pause_menu": {
+    "online_tab": "Online",
+    "invite_only_path": ["Find New Session", "Invite Only Session"],
+    "confirm_keywords": ["session", "sure"]
+  }
+}

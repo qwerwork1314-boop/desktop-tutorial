@@ -1,0 +1,42 @@
+# gtao-agent configuration example.  Copy to agent.toml and adjust.
+locale = "en-US"            # en-US | zh-TW
+
+# Capture: sim (built-in simulator) | replay (fixture dir) | dxgi (Windows desktop duplication) | capture_card
+capture = "sim"
+# replay_dir = "fixtures/my_recordings"
+# capture_device = 0
+
+# Actuator: dry_run (records only) | win_sendinput (Windows scan codes; Story Mode / local testing)
+actuator = "dry_run"
+
+ocr = "auto"                # auto | tesseract | none | sim_oracle (sim only)
+# layout_path = "config/layout_1080p.json"   # produced/edited via `gtao-agent calibrate --dump-layout`
+db_path = "gtao_agent.sqlite3"
+tick_hz = 30
+mcp_host = "127.0.0.1"
+mcp_port = 8765
+
+[safety]
+start_paused = true         # nothing actuates until a human presses Resume
+takeover_hold_s = 5.0
+auto_resume_on_focus = false
+window_title = "Grand Theft Auto V"
+max_hold_s = 10.0
+
+[survival]
+enabled = false             # opt-in automatic snack/armor use
+health_threshold = 0.45
+armor_threshold = 0.20
+
+[watchdog]
+spinner_stall_s = 90
+black_stall_s = 240
+afk_warn_s = 720
+pause_on_stall = true
+
+[codex]
+enabled = false
+binary = "codex"
+min_interval_s = 10
+sandbox = "read-only"
+mcp_url = "http://127.0.0.1:8765/mcp"

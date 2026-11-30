@@ -1,0 +1,50 @@
+"""Dry-run actuator: records every primitive, never touches the OS."""
+
+from __future__ import annotations
+
+import threading
+from collections.abc import Callable
+
+from gtao_agent.actuation.base import ActuatorBackend
+from gtao_agent.actuation.types import Axis, InputEvent, Key
+from gtao_agent.status import Verification
+
+
+class DryRunActuator(ActuatorBackend):
+    name = "dry_run"
+    verification = Verification.SYNTHETIC_VERIFIED
+
+    def __init__(self, now: Callable[[], float], on_key_down: Callable[[Key], None] | None = None) -> None:
+        self._now = now
+        self._lock = threading.Lock()
+        self.events: list[InputEvent] = []
+        self.down: set[Key] = set()
+        self.axes: dict[Axis, float] = {}
+        self._on_key_down = on_key_down
+
+    def key_down(self, key: Key) -> None:
+        with self._lock:
+            self.events.append(InputEvent(self._now(), "down", key.value))
+            self.down.add(key)
+        if self._on_key_down:
+            self._on_key_down(key)
+
+    def key_up(self, key: Key) -> None:
+        with self._lock:
+            self.events.append(InputEvent(self._now(), "up", key.value))
+            self.down.discard(key)
+
+    def set_axis(self, axis: Axis, value: float) -> None:
+        with self._lock:
+            self.events.append(InputEvent(self._now(), "axis", axis.value, value))
+            self.axes[axis] = value
+
+    def release_all(self) -> None:
+        with self._lock:
+            self.events.append(InputEvent(self._now(), "release_all", "*"))
+            self.down.clear()
+            self.axes = {a: 0.0 for a in self.axes}
+
+    def taps(self) -> list[str]:
+        with self._lock:
+            return [e.target for e in self.events if e.kind == "down"]
