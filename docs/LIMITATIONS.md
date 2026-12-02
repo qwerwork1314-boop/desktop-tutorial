@@ -50,6 +50,18 @@ while this was built.
 | `configure_heist_board`, `handle_mission_failure` | STUB | Phase 3 |
 | Phone actions (`call_mechanic`, `claim_mmi`) | STUB | Phase 2 |
 
+## Speed-path assumptions (unverified on the real game)
+
+* `tap_and_watch` assumes that a visible change in the watched region means the
+  press took effect. Animated menu backgrounds or flashing highlights could produce
+  false "changed" signals. Every macro still re-reads and verifies the selection
+  before confirming, so the cost of a false signal is a retry, not a wrong action.
+* The OCR cache keys on binarised pixels. If two different labels binarised to
+  identical pixels they would share a result. That is practically impossible for
+  text, but the cache can be disabled by setting `_cache_size = 0`.
+* The 1.0 throttle and the faster helicopter descent were tuned on the simulators.
+  Expect to lower them for GTA's real handling.
+
 ## Deliberately not implemented
 
 * Hardware HID "isolation" bridges and randomised humanisation or timing jitter.

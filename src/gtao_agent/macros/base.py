@@ -9,11 +9,17 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any, TypeVar
 
+import cv2
+import numpy as np
+
 from gtao_agent.actuation.base import ActuationBlocked, GuardedActuator
-from gtao_agent.capture.base import Frame, FrameSource
+from gtao_agent.actuation.types import Key
+from gtao_agent.capture.base import Frame, FrameSource, ImageBGR
 from gtao_agent.core.blackboard import Blackboard
 from gtao_agent.core.clock import Clock
 from gtao_agent.perception.engine import PerceptionEngine
+from gtao_agent.perception.layout import PixelRect
+from gtao_agent.perception.ocr import crop
 from gtao_agent.status import Verification
 
 T = TypeVar("T")
@@ -67,9 +73,10 @@ class MacroContext:
     clock: Clock
     blackboard: Blackboard
     cancel: threading.Event = field(default_factory=threading.Event)
-    poll_s: float = 0.05
+    poll_s: float = 1 / 60  # one frame at 60 fps
     trace: list[str] = field(default_factory=list)
     _last_frame_id: int = -1
+    _last_size: tuple[int, int] | None = None
 
     def log(self, msg: str) -> None:
         self.trace.append(f"{self.clock.monotonic():.2f} {msg}")
@@ -85,9 +92,33 @@ class MacroContext:
             f = self.frames.grab()
             if f is not None and f.frame_id != self._last_frame_id:
                 self._last_frame_id = f.frame_id
+                self._last_size = f.size
                 return f
             if self.clock.monotonic() >= deadline:
                 raise MacroError(Outcome.TIMEOUT, "no new frame from capture source")
+            self.clock.sleep(self.poll_s)
+
+    def frame_size(self) -> tuple[int, int]:
+        return self._last_size or self.fresh_frame().size
+
+    def tap_and_watch(
+        self, key: Key, rect: PixelRect, timeout_s: float = 0.6, hold_s: float = 0.04, min_diff: float = 2.0
+    ) -> bool:
+        """Tap ``key`` and return as soon as the pixels in ``rect`` change.
+
+        Replaces fixed post-press delays: the macro proceeds the moment the game has
+        visibly reacted (typically 1-2 frames) and only waits the full ``timeout_s``
+        when nothing changes.  Returns False on timeout (caller decides to retry).
+        """
+        before = _signature(self.fresh_frame().image, rect)
+        self.actuator.tap(key, hold_s=hold_s, settle_s=0.0)
+        deadline = self.clock.monotonic() + timeout_s
+        while True:
+            after = _signature(self.fresh_frame().image, rect)
+            if float(np.mean(np.abs(after - before))) >= min_diff:
+                return True
+            if self.clock.monotonic() >= deadline:
+                return False
             self.clock.sleep(self.poll_s)
 
     def wait_until(self, probe: Callable[[Frame], T | None], timeout_s: float, what: str) -> T:
@@ -100,6 +131,14 @@ class MacroContext:
             if self.clock.monotonic() >= deadline:
                 raise MacroError(Outcome.TIMEOUT, f"timed out waiting for {what}")
             self.clock.sleep(self.poll_s)
+
+
+def _signature(image: ImageBGR, rect: PixelRect) -> np.ndarray:
+    roi = crop(image, rect)
+    if roi.size == 0:
+        return np.zeros((1, 1), np.float32)
+    grey = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)
+    return cv2.resize(grey, (48, 24), interpolation=cv2.INTER_AREA).astype(np.float32)
 
 
 def run_macro(ctx: MacroContext, name: str, body: Callable[[], MacroResult]) -> MacroResult:

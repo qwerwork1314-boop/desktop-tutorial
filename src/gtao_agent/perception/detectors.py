@@ -111,7 +111,13 @@ def detect_spinner(image: ImageBGR, layout: HudLayout) -> SpinnerReading:
     return SpinnerReading(False)
 
 
-def gps_heading(image: ImageBGR, layout: HudLayout, min_pixels: int = 25) -> float | None:
+def gps_heading(
+    image: ImageBGR,
+    layout: HudLayout,
+    min_pixels: int = 25,
+    ring: tuple[float, float] = (0.06, 0.30),
+    near_weighted: bool = True,
+) -> float | None:
     """Direction of the GPS route leaving the player arrow, degrees clockwise from up."""
     h, w = image.shape[:2]
     rect = layout.minimap.to_px(w, h)
@@ -129,12 +135,13 @@ def gps_heading(image: ImageBGR, layout: HudLayout, min_pixels: int = 25) -> flo
         return None
     dx, dy = xx - px, yy - py
     r = np.hypot(dx, dy)
-    ring = (r > 0.06 * size) & (r < 0.30 * size)
-    if int(ring.sum()) < min_pixels:
+    sel = (r > ring[0] * size) & (r < ring[1] * size)
+    if int(sel.sum()) < min_pixels:
         return None
-    wts = 1.0 / (r[ring] + 1.0)  # nearer pixels describe the immediate turn best
-    vx = float(np.sum(dx[ring] * wts))
-    vy = float(np.sum(dy[ring] * wts))
+    # nearer pixels describe the immediate turn best; the far ring is used for look-ahead
+    wts = 1.0 / (r[sel] + 1.0) if near_weighted else np.ones(int(sel.sum()))
+    vx = float(np.sum(dx[sel] * wts))
+    vy = float(np.sum(dy[sel] * wts))
     return math.degrees(math.atan2(vx, -vy)) % 360.0
 
 

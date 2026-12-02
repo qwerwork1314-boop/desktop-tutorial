@@ -56,6 +56,35 @@ The runtime **starts paused**. Nothing is pressed until a human clicks **Resume*
 **E-Stop** (dashboard button, `Ctrl+Shift+Backspace` on Windows, or the MCP
 `emergency_stop` tool) is latched: only a human can reset it.
 
+## Performance
+
+Measured with `gtao-agent bench` and the simulators (1080p frames, CPU only):
+
+| | before | now |
+|---|---|---|
+| HUD perception per frame | 3.9 ms | 3.0 ms |
+| Interaction Menu read (Tesseract, 10 rows + title) | 1384 ms | ~200 ms first read, ~6 ms cached |
+| Eat-snack macro (game time) | 1.44 s | 0.42 s |
+| Invite-Only navigation, excluding load (game time) | 1.57 s | 0.37 s |
+| Fingerprint cloner (game time, mean of 6) | 7.9 s | 2.2 s |
+| Demo drive (sim) | 27.9 s | 22.3 s |
+| Helicopter flight + landing (sim) | 60.0 s | 47.7 s |
+
+Where the speed comes from:
+
+* **Batched OCR.** All menu rows and the title go to Tesseract in one call, and
+  results are cached by the binarised pixels.
+* **Screen-reactive presses (`MacroContext.tap_and_watch`).** After each press the
+  macro continues as soon as the watched screen region redraws, instead of waiting
+  a fixed 180 ms.
+* **Look-ahead throttle.** Driving runs at full throttle on straights and slows for
+  bends it sees further along the GPS route.
+* **Faster flight.** The helicopter climbs while it flies, and descends fast with a
+  PID position hold that cancels wind drift.
+
+Run `gtao-agent bench --config agent.toml` on your PC to measure your real capture
+path. Game-time numbers on the real game also depend on how fast GTA redraws.
+
 ## Layout
 
 ```

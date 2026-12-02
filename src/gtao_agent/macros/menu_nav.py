@@ -14,6 +14,7 @@ from typing import Any
 
 from gtao_agent.actuation.types import Key
 from gtao_agent.macros.base import MacroContext, MacroError, MacroResult, Outcome
+from gtao_agent.perception.layout import PixelRect
 from gtao_agent.perception.menu import MenuObservation, fuzzy_index, normalize_label
 from gtao_agent.status import Verification
 
@@ -61,12 +62,12 @@ class MenuNavigator:
             if backs >= 6:
                 raise MacroError(Outcome.FAILED, f"could not return to root menu (title {obs.title!r})")
             self.ctx.log(f"back from {obs.title!r}")
-            self.ctx.actuator.tap(Key.MENU_BACK)
+            self.ctx.tap_and_watch(Key.MENU_BACK, self.menu_rect())
             backs += 1
             obs = self.observe(read_rows=False)
         if not obs.open:
             self.ctx.log("open menu")
-            self.ctx.actuator.tap(self.open_key)
+            self.ctx.actuator.tap(self.open_key, settle_s=0.0)
             obs = self.ctx.wait_until(
                 lambda f: (
                     o
@@ -81,10 +82,21 @@ class MenuNavigator:
             raise MacroError(Outcome.FAILED, f"menu opened on unexpected page {obs.title!r}")
         return obs
 
+    def menu_rect(self) -> PixelRect:
+        lay = self.ctx.perception.layout
+        L = lay.pause_menu_list if self.pause_menu else lay.interaction_menu
+        w, h = self.ctx.frame_size()
+        top = L.title_y
+        bottom = L.rows_top + L.max_rows * L.row_h
+        return PixelRect(round(L.x * w), round(top * h), round(L.width * w), round((bottom - top) * h))
+
     def _tap_n(self, key: Key, n: int) -> None:
+        """Press ``key`` n times, each time waiting only until the menu redraws."""
+        rect = self.menu_rect()
         for _ in range(n):
             self.ctx.check_cancel()
-            self.ctx.actuator.tap(key)
+            if not self.ctx.tap_and_watch(key, rect):
+                self.ctx.log(f"no visible change after {key.value}")
 
     def select(self, label: str) -> MenuObservation:
         """Move the highlight onto ``label`` (scrolling if needed); return verified obs."""
@@ -121,7 +133,7 @@ class MenuNavigator:
 
     def activate(self, label: str, expect_new_page: bool) -> MenuObservation:
         before = self.select(label)
-        self.ctx.actuator.tap(Key.MENU_ACCEPT)
+        self.ctx.actuator.tap(Key.MENU_ACCEPT, settle_s=0.0)
         if not expect_new_page:
             return before
 
@@ -136,7 +148,7 @@ class MenuNavigator:
     def close(self) -> None:
         obs = self.observe(read_rows=False)
         if obs.open:
-            self.ctx.actuator.tap(self.open_key)
+            self.ctx.actuator.tap(self.open_key, settle_s=0.0)
             self.ctx.wait_until(
                 lambda f: (
                     True

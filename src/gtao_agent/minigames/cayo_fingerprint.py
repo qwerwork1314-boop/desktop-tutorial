@@ -71,7 +71,7 @@ def read_screen(image: ImageBGR, fl: FingerprintLayout) -> FingerprintScreen:
 class SolverConfig:
     accept_score: float = 0.80  # stop cycling as soon as a candidate scores this
     min_score: float = 0.45  # best candidate must at least score this
-    settle_s: float = 0.10
+    change_timeout_s: float = 0.5  # max wait for the strip to redraw after a press
     nav_retries: int = 3
 
 
@@ -103,8 +103,19 @@ def solve_cayo_fingerprint(
                 return
             if scr.selected_row is None:
                 raise MacroError(Outcome.FAILED, "cannot see which strip is selected")
-            ctx.actuator.tap(Key.MENU_DOWN if row > scr.selected_row else Key.MENU_UP, settle_s=cfg.settle_s)
+            h, w = ctx.frame_size()[1], ctx.frame_size()[0]
+            ctx.tap_and_watch(
+                Key.MENU_DOWN if row > scr.selected_row else Key.MENU_UP,
+                fl.selector.to_px(w, h),
+                timeout_s=cfg.change_timeout_s,
+            )
         raise MacroError(Outcome.FAILED, f"could not select strip {row}")
+
+    def cycle(row: int) -> None:
+        w, h = ctx.frame_size()
+        band = _band(fl.clone.to_px(w, h), row, fl.rows)
+        if not ctx.tap_and_watch(Key.MENU_RIGHT, band, timeout_s=cfg.change_timeout_s):
+            ctx.log(f"strip {row}: no visible change after Right")
 
     def body() -> MacroResult:
         start = ctx.clock.monotonic()
@@ -123,13 +134,13 @@ def solve_cayo_fingerprint(
                 scores.append(s)
                 if s >= cfg.accept_score:
                     break
-                ctx.actuator.tap(Key.MENU_RIGHT, settle_s=cfg.settle_s)
+                cycle(row)
                 presses += 1
             if scores[-1] < cfg.accept_score:
                 # cycled through every variant (now back at the first): go to the best one
                 best = int(np.argmax(scores))
                 for _ in range(best):
-                    ctx.actuator.tap(Key.MENU_RIGHT, settle_s=cfg.settle_s)
+                    cycle(row)
                     presses += 1
                 final = score_row(frame_img(), row)
                 if final < cfg.min_score or final < max(scores) - 0.1:

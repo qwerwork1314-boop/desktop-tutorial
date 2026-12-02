@@ -8,6 +8,7 @@ Fixture sets written from here are always tagged ``"origin": "synthetic"``.
 
 from __future__ import annotations
 
+import functools
 import json
 import math
 from dataclasses import asdict, dataclass, field
@@ -82,6 +83,11 @@ class TextRegion:
 
 
 def _background(w: int, h: int, seed: int, dark: bool) -> ImageBGR:
+    return _background_cached(w, h, seed, dark).copy()
+
+
+@functools.lru_cache(maxsize=16)
+def _background_cached(w: int, h: int, seed: int, dark: bool) -> ImageBGR:
     rng = np.random.default_rng(seed)
     base = 40 if dark else 120
     span = 40 if dark else 110

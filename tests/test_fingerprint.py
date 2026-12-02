@@ -17,6 +17,7 @@ def test_solver_clones_print(seed, distort):
     assert res.ok, res.detail
     assert r.sim.solved and r.sim.failed_submits == 0
     assert res.data["presses"] <= 8 * 8 + 8  # never more than one full cycle per strip
+    assert res.data["seconds"] < 4.0  # presses advance as soon as the strip redraws
 
 
 def test_selected_row_detection_tracks_navigation():

@@ -16,7 +16,7 @@ import numpy as np
 
 from gtao_agent.capture.base import ImageBGR
 from gtao_agent.perception.layout import MenuLayout, PixelRect
-from gtao_agent.perception.ocr import OcrBackend, crop
+from gtao_agent.perception.ocr import OcrBackend, crop, read_regions
 
 
 @dataclass(frozen=True)
@@ -116,9 +116,11 @@ def parse_menu(
     texts = [""] * len(rects)
     title, counter = "", None
     if ocr is not None:
+        regions = [_title_rect(layout, w, h), *(rects if read_rows else [])]
+        results = read_regions(ocr, image, regions)
+        title, counter = split_title(results[0].text)
         if read_rows:
-            texts = [ocr.read_region(image, r).text.strip() for r in rects]
-        title, counter = split_title(ocr.read_region(image, _title_rect(layout, w, h)).text)
+            texts = [r.text.strip() for r in results[1:]]
     rows = tuple(MenuRow(r, i == selected, t) for i, (r, t) in enumerate(zip(rects, texts, strict=True)))
     return MenuObservation(True, title, rows, selected, counter, text_read=ocr is not None and read_rows)
 

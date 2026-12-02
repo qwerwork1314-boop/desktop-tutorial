@@ -205,6 +205,56 @@ def _selftest_phase2() -> int:
     return 0 if ok else 1
 
 
+def cmd_bench(args: argparse.Namespace) -> int:
+    """Measure perception / OCR latency; with --config, on your real capture source."""
+    import statistics
+    import time
+
+    from gtao_agent.capture.base import Frame
+    from gtao_agent.perception.engine import PerceptionEngine
+    from gtao_agent.perception.layout import HudLayout
+    from gtao_agent.perception.ocr import NullOcr, make_default_ocr
+    from gtao_agent.runtime import build_runtime
+    from gtao_agent.sim.synthetic import SyntheticHud, SyntheticMenu, render
+
+    cfg = _cfg(args)
+    cfg.db_path = Path(":memory:")
+    rt = build_runtime(cfg)
+    report: dict[str, Any] = {"capture": cfg.capture}
+    grab_ms, hud_ms = [], []
+    for _ in range(args.frames):
+        t0 = time.perf_counter()
+        frame = rt.frames.grab()
+        t1 = time.perf_counter()
+        if frame is None:
+            continue
+        rt.perception.analyze(frame)
+        grab_ms.append((t1 - t0) * 1000)
+        hud_ms.append((time.perf_counter() - t1) * 1000)
+    rt.stop()
+    if hud_ms:
+        report["grab_ms_median"] = round(statistics.median(grab_ms), 2)
+        report["hud_analyze_ms_median"] = round(statistics.median(hud_ms), 2)
+        report["hud_analyze_ms_p95"] = round(sorted(hud_ms)[int(0.95 * (len(hud_ms) - 1))], 2)
+        report["max_tick_hz"] = round(
+            1000 / max(1e-3, statistics.median(grab_ms) + statistics.median(hud_ms))
+        )
+    ocr = make_default_ocr()
+    report["ocr_backend"] = ocr.name
+    if not isinstance(ocr, NullOcr):
+        items = [f"Menu item {i}" for i in range(10)]
+        img, _ = render(SyntheticHud(menu=SyntheticMenu("Interaction Menu", items, selected=2)))
+        eng = PerceptionEngine(HudLayout(), ocr)
+        t0 = time.perf_counter()
+        eng.read_menu(Frame(img, 0, 0, "bench"))
+        report["menu_read_cold_ms"] = round((time.perf_counter() - t0) * 1000)
+        t0 = time.perf_counter()
+        eng.read_menu(Frame(img, 1, 1, "bench"))
+        report["menu_read_cached_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+    print(json.dumps(report, indent=1))
+    return 0
+
+
 def cmd_goal(args: argparse.Namespace) -> int:
     from gtao_agent.core.clock import SystemClock
     from gtao_agent.orchestrator.codex import CodexCli
@@ -261,6 +311,8 @@ def main(argv: list[str] | None = None) -> int:
     st.add_argument(
         "--phase2", action="store_true", help="run driving, helicopter and fingerprint solver sims"
     )
+    b = add("bench", cmd_bench, "measure capture/perception/OCR latency (use --config for your real capture)")
+    b.add_argument("--frames", type=int, default=120)
     g = add("goal", cmd_goal, "parse a natural-language command into a GoalContract")
     g.add_argument("text")
     g.add_argument("--codex", action="store_true", help="use Codex structured output (else rule-based)")

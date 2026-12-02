@@ -26,9 +26,12 @@ class DriveConfig:
     control_hz: float = 15.0
     kp: float = 0.022  # steer per degree of heading error
     kd: float = 0.002
-    cruise_throttle: float = 0.75
-    turn_throttle: float = 0.35  # when |error| > slow_error_deg
-    slow_error_deg: float = 35.0
+    cruise_throttle: float = 1.0
+    turn_throttle: float = 0.35  # floor while turning hard
+    slow_error_deg: float = 70.0  # throttle falls linearly to the floor at this heading error
+    lookahead_ring: tuple[float, float] = (0.30, 0.48)  # far route ring (minimap half-size units)
+    lookahead_free_deg: float = 25.0  # upcoming bend smaller than this: no slowdown
+    lookahead_slow_deg: float = 60.0  # bend at which throttle reaches the floor
     arrive_dist_norm: float = 0.22  # blip distance (minimap half-size units) to call it arrived
     arrive_frames: int = 3
     route_lost_s: float = 4.0  # no route and no blip for this long => fail
@@ -71,6 +74,7 @@ def drive_to_objective(
                 img = ctx.fresh_frame().image
                 tel.frames += 1
                 heading = det.gps_heading(img, layout)
+                far = det.gps_heading(img, layout, ring=cfg.lookahead_ring, near_weighted=False)
                 blip = find_objective_blip(img, layout)
                 mv = motion.update(img, layout)
 
@@ -101,7 +105,7 @@ def drive_to_objective(
                 err = wrap_deg(heading)
                 tel.max_abs_error = max(tel.max_abs_error, abs(err))
                 steer = pid.step(err, dt)
-                throttle = cfg.cruise_throttle if abs(err) < cfg.slow_error_deg else cfg.turn_throttle
+                throttle = _throttle(cfg, err, None if far is None else wrap_deg(far - heading))
 
                 # stuck detection: throttling but the map is not moving
                 if mv is not None and mv < cfg.stuck_motion and throttle > 0.2:
@@ -134,6 +138,16 @@ def drive_to_objective(
             out.neutral()
 
     return run_macro(ctx, "drive_to_objective", body)
+
+
+def _throttle(cfg: DriveConfig, err: float, bend: float | None) -> float:
+    """Full speed on straights; slow for the current heading error and the bend ahead."""
+    span = cfg.cruise_throttle - cfg.turn_throttle
+    t = cfg.cruise_throttle - span * min(1.0, abs(err) / cfg.slow_error_deg)
+    if bend is not None and abs(bend) > cfg.lookahead_free_deg:
+        k = min(1.0, (abs(bend) - cfg.lookahead_free_deg) / (cfg.lookahead_slow_deg - cfg.lookahead_free_deg))
+        t = min(t, cfg.cruise_throttle - span * k)
+    return clamp(t, cfg.turn_throttle, cfg.cruise_throttle)
 
 
 def _reverse(ctx: MacroContext, out: ControlOutput, steer: float, seconds: float, dt: float) -> None:

@@ -53,7 +53,7 @@ def ensure_invite_only_session(
         if ctx.perception.ocr is None or ctx.perception.ocr.name == "null":
             raise MacroError(Outcome.FAILED, "session switching needs an OCR backend")
 
-        ctx.actuator.tap(Key.PAUSE, settle_s=0.4)
+        ctx.actuator.tap(Key.PAUSE, settle_s=0.0)
         ctx.wait_until(
             lambda f: det.selected_tab_rect(f.image, ctx.perception.layout), 5.0, "pause menu tabs"
         )
@@ -62,11 +62,13 @@ def ensure_invite_only_session(
             label = _selected_tab_label(ctx, ctx.fresh_frame()) or ""
             if fuzzy_index([label], target) == 0:
                 break
-            ctx.actuator.tap(Key.TAB_RIGHT)
+            ctx.tap_and_watch(
+                Key.TAB_RIGHT, det.region_px(ctx.fresh_frame().image, ctx.perception.layout.pause_tabs)
+            )
         else:
             raise MacroError(Outcome.FAILED, f"pause tab {target!r} not found")
         ctx.log(f"on tab {target!r}")
-        ctx.actuator.tap(Key.MENU_ACCEPT)
+        ctx.actuator.tap(Key.MENU_ACCEPT, settle_s=0.0)
 
         nav = MenuNavigator(ctx, open_key=Key.PAUSE, root_title=target, pause_menu=True)
         path: list[str] = list(cfg["invite_only_path"])

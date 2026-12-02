@@ -19,6 +19,7 @@ def test_drive_demo_route(analog):
     assert r.sim.distance_to_goal < 15
     assert r.sim.collisions == 0
     assert cross_track(r.sim.path, sc.route) < 8.0
+    assert res.data["seconds"] < 25  # full throttle on straights, slows for bends
     assert not r.backend.down and all(v == 0 for v in r.backend.axes.values())
 
 
@@ -63,14 +64,17 @@ def test_drive_estop_releases_controls():
     assert not r.backend.down and all(v == 0 for v in r.backend.axes.values())
 
 
-@pytest.mark.parametrize(("analog", "wind"), [(True, (0.0, 0.0)), (False, (0.0, 0.0)), (True, (1.5, -1.0))])
+@pytest.mark.parametrize(
+    ("analog", "wind"), [(True, (0.0, 0.0)), (False, (0.0, 0.0)), (True, (1.5, -1.0)), (True, (3.0, 2.0))]
+)
 def test_heli_takeoff_fly_and_land(analog, wind):
     r = rig(lambda c, b: HeliSim(c.monotonic, b, (250.0, 380.0), start_heading=200, wind=wind), analog=analog)
     res = fly_to_objective(r.ctx, timeout_s=200)
     assert res.ok, res.detail
     assert [p for _, p in res.data["phases"]] == ["takeoff", "cruise", "approach", "descend", "landed"]
-    assert r.sim.distance_to_target < 10.0
+    assert r.sim.distance_to_target < 8.0
     assert r.sim.alt < 2.0
+    assert res.data["seconds"] < 55  # takeoff overlaps cruise; fast descent
     assert max(a for _, _, a in r.sim.trace) < 120  # held a sane cruise altitude
 
 

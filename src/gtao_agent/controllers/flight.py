@@ -37,15 +37,19 @@ class FlightConfig:
     cruise_alt: float = 0.30  # altimeter fraction
     alt_kp: float = 6.0
     yaw_kp: float = 0.03  # yaw command per degree of bearing error
-    cruise_pitch: float = 0.9
+    cruise_pitch: float = 1.0
+    cruise_entry_alt: float = 0.5  # fraction of cruise_alt: start flying forward while still climbing
     align_deg: float = 15.0  # only pitch forward at full when bearing error is below this
     approach_dist: float = 0.45  # unclamped blip distance (minimap half-size) to start slowing
     approach_kp: float = 2.2
     approach_kd: float = 2.5  # damping on distance rate
     hover_dist: float = 0.06
     hover_speed: float = 0.012  # |d distance / dt| (half-sizes/s) below this counts as hovering
-    descend_collective: float = -0.55
+    descend_collective: float = -0.9
+    flare_alt: float = 0.06  # slow the descent below this altimeter fraction
     position_kp: float = 3.0
+    position_ki: float = 0.8
+    position_kd: float = 2.0
     landed_alt: float = 0.006
     landed_frames: int = 8
     lost_blip_s: float = 5.0
@@ -75,6 +79,8 @@ def fly_to_objective(
         last_blip_t = last_alt_t = start
         prev_dist: float | None = None
         landed_count = 0
+        hold_fwd = PID(cfg.position_kp, cfg.position_ki, cfg.position_kd, -0.6, 0.6, i_limit=0.4)
+        hold_right = PID(cfg.position_kp, cfg.position_ki, cfg.position_kd, -0.6, 0.6, i_limit=0.4)
         try:
             while True:
                 ctx.check_cancel()
@@ -116,7 +122,7 @@ def fly_to_objective(
                     cmd[Channel.COLLECTIVE] = 1.0
                     if blip is not None and alt > 0.05:  # clear of the ground: start turning
                         cmd[Channel.YAW] = clamp(cfg.yaw_kp * blip.bearing_deg, -1, 1)
-                    if alt >= cfg.cruise_alt * 0.9:
+                    if alt >= cfg.cruise_alt * cfg.cruise_entry_alt:
                         new_phase = Phase.CRUISE
                 elif phase in (Phase.CRUISE, Phase.APPROACH) and blip is not None:
                     bearing = blip.bearing_deg
@@ -140,13 +146,12 @@ def fly_to_objective(
                                 return _done(ctx, tel, start, "hovering over objective", dist)
                             new_phase = Phase.DESCEND
                 elif phase is Phase.DESCEND:
-                    cmd[Channel.COLLECTIVE] = cfg.descend_collective if alt > 0.05 else -0.35
+                    cmd[Channel.COLLECTIVE] = cfg.descend_collective if alt > cfg.flare_alt else -0.4
                     if blip is not None and dist is not None:
+                        # PID position hold in body axes; the integral cancels steady wind drift
                         b = math.radians(blip.bearing_deg)
-                        cmd[Channel.PITCH] = clamp(
-                            cfg.position_kp * dist * math.cos(b) + 0.5 * cfg.approach_kd * ddist, -0.6, 0.6
-                        )
-                        cmd[Channel.ROLL] = clamp(cfg.position_kp * dist * math.sin(b), -0.6, 0.6)
+                        cmd[Channel.PITCH] = hold_fwd.step(dist * math.cos(b), dt)
+                        cmd[Channel.ROLL] = hold_right.step(dist * math.sin(b), dt)
                     if alt <= cfg.landed_alt:
                         landed_count += 1
                         if landed_count >= cfg.landed_frames:
