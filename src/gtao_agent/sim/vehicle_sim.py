@@ -196,6 +196,9 @@ class DrivingSim(_MinimapSim):
         self.speed = 0.0
         self.max_speed_seen = 0.0
         self.collisions = 0
+        #: mission simulators hide the GPS route / blip when no destination is set
+        self.show_route = True
+        self.show_blip = True
         self.path: list[Vec] = [(self.x, self.y)]
         self.speed_log: list[tuple[float, float, float]] = []  # (x, y, speed)
 
@@ -268,12 +271,13 @@ class DrivingSim(_MinimapSim):
                 for w in self.walls:
                     sx, sy = self.to_screen(w.x, w.y)
                     cv2.circle(layer, (round(sx), round(sy)), max(2, round(w.r * self._mm()[3])), WALL, -1)
-                if self.distance_to_goal > 6.0:
+                if self.show_route and self.distance_to_goal > 6.0:
                     pts = np.array([self.to_screen(*p) for p in self._remaining_route()], np.int32)
                     cv2.polylines(layer, [pts], False, PURPLE, 4, cv2.LINE_AA)
 
             self._clip_draw(img, r, draw)
-            self._blip(img, r, *self.route[-1], radius_px=7)
+            if self.show_blip:
+                self._blip(img, r, *self.route[-1], radius_px=7)
             return self._finish(img, r)
 
 
@@ -307,6 +311,7 @@ class HeliSim(_MinimapSim):
         self.gust = gust
         self._t = 0.0
         self.trace: list[tuple[float, float, float]] = []
+        self.show_blip = True
 
     def controls(self) -> dict[str, float]:
         b = self.backend
@@ -353,7 +358,8 @@ class HeliSim(_MinimapSim):
         with self._lock:
             self._advance()
             img, r = self._draw_base()
-            self._blip(img, r, *self.target, radius_px=8)
+            if self.show_blip:
+                self._blip(img, r, *self.target, radius_px=8)
             # altimeter (drawn on top of blips): dark bar on the radar's left edge, white marker
             a = self.layout.altimeter.to_px(r.w, r.h)
             cv2.rectangle(img, (r.x + a.x, r.y + a.y), (r.x + a.x2 - 1, r.y + a.y2 - 1), (25, 25, 25), -1)

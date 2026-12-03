@@ -26,6 +26,8 @@ class Channel(StrEnum):
     YAW = "yaw"  # -1 left .. +1 right
     PITCH = "pitch"  # -1 nose up/back .. +1 nose down/forward
     ROLL = "roll"  # -1 left .. +1 right
+    MOVE_X = "move_x"  # on foot: -1 strafe left .. +1 strafe right (camera frame)
+    MOVE_Y = "move_y"  # on foot: -1 back .. +1 forward (camera frame)
 
 
 @dataclass(frozen=True)
@@ -53,6 +55,14 @@ HELI_MAP: dict[Channel, ChannelMap] = {
         Key.HELI_PITCH_BACK, Key.HELI_PITCH_FWD, Axis.LEFT_Y
     ),  # stick up = nose forward
     Channel.ROLL: ChannelMap(Key.HELI_ROLL_LEFT, Key.HELI_ROLL_RIGHT, Axis.LEFT_X),
+}
+
+
+#: on foot the character moves relative to the camera, so a heading-up radar bearing
+#: maps directly onto forward/strafe without turning the camera (keyboard: WASD)
+FOOT_MAP: dict[Channel, ChannelMap] = {
+    Channel.MOVE_X: ChannelMap(Key.MOVE_LEFT, Key.MOVE_RIGHT, Axis.LEFT_X),
+    Channel.MOVE_Y: ChannelMap(Key.MOVE_BACK, Key.MOVE_FORWARD, Axis.LEFT_Y),
 }
 
 

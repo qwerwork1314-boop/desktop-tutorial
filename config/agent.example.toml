@@ -42,6 +42,19 @@ pause_on_stall = true
 drive_preset = "balanced"   # fast | balanced | conservative | legacy
 flight_preset = "balanced"  # fast | balanced | conservative
 
+[heist]
+# Phase 3 heist workflow (gtao-agent heist / MCP run_heist).  Timeouts trigger recovery or a
+# handoff to you; they never count as progress.  All values are guesses for the real game.
+unknown_grace_s = 20          # unrecognized screen this long -> hand off
+transition_timeout_s = 180    # loading / cutscene / title card this long -> hand off
+await_start_timeout_s = 600   # no mission blip / lobby this long -> hand off
+travel_timeout_s = 300
+objective_attempts = 3        # same objective line after N tries -> hand off
+quick_restarts = 2            # after MISSION FAILED, per mission
+full_restarts = 1             # then Quit and hand off
+handoff_wait_s = 0            # 0: stop on handoff; >0: wait for you to finish and press Resume
+preflight_invite_only = true  # switch to an Invite-Only session first (combat requires it)
+
 [codex]
 enabled = false
 binary = "codex"

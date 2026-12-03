@@ -257,8 +257,8 @@ def build_runtime(cfg: AgentConfig, clock: Clock | None = None) -> AgentRuntime:
     is_sim = cfg.capture.startswith("sim")
     if is_sim and cfg.actuator != "dry_run":
         raise ValueError("simulated capture sources require actuator='dry_run'")
-    if cfg.ocr == "sim_oracle" and cfg.capture != "sim":
-        raise ValueError("ocr='sim_oracle' is only valid with capture='sim'")
+    if cfg.ocr == "sim_oracle" and cfg.capture not in ("sim", "sim_mission"):
+        raise ValueError("ocr='sim_oracle' is only valid with capture='sim' or 'sim_mission'")
     layout = HudLayout.load(cfg.layout_path)
     frames: FrameSource
     on_key = None
@@ -279,6 +279,16 @@ def build_runtime(cfg: AgentConfig, clock: Clock | None = None) -> AgentRuntime:
             frames = DrivingSim(clock.monotonic, sim_backend, demo_route().route, layout)
         else:
             frames = HeliSim(clock.monotonic, sim_backend, (450.0, 700.0), layout, start_heading=160.0)
+    elif cfg.capture == "sim_mission":
+        from gtao_agent.sim.mission_sim import MissionWorld
+
+        sim_backend = DryRunActuator(clock.monotonic, analog=True)
+        world = MissionWorld(clock.monotonic, sim_backend, layout=layout)
+        frames = world
+        if cfg.ocr == "sim_oracle":
+            from gtao_agent.sim.oracle_ocr import OracleOcr
+
+            ocr = OracleOcr(world)
     elif cfg.capture == "sim_fingerprint":
         from gtao_agent.sim.fingerprint_sim import FingerprintGame
 

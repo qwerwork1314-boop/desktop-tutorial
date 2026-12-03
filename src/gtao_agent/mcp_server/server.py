@@ -1,10 +1,11 @@
 """GTA MCP server (macro-level only) built on the official ``mcp`` Python SDK (2.x).
 
 Resources: gtao://session/status, gtao://player/state, gtao://heist/schedule,
-           gtao://vision/frame, gtao://memory/history/{heist_id}
+           gtao://vision/frame, gtao://memory/history/{heist_id},
+           gtao://heist/progress/{heist_id}
 Tools:     ensure_invite_only_session, manage_org_and_vehicle, navigate_to_objective,
            execute_combat_or_stealth, solve_minigame, configure_heist_board,
-           handle_mission_failure, eat_snack_or_armor, emergency_stop
+           handle_mission_failure, run_heist, eat_snack_or_armor, emergency_stop
 
 Long-running tools execute in a worker thread so the MCP event loop stays responsive
 (an ``emergency_stop`` call is never queued behind a running macro).
@@ -78,6 +79,22 @@ def build_server(facade: SkillFacade) -> Any:
     def history(heist_id: str) -> str:
         return _json(facade.history(heist_id))
 
+    @server.resource(
+        "gtao://heist/progress/{heist_id}",
+        mime_type="application/json",
+        description="Persisted heist workflow progress: completed missions, current stage, handoff reason",
+    )
+    def heist_progress(heist_id: str) -> str:
+        return _json(facade.heist_progress(heist_id))
+
+    @server.tool(
+        description="Run a whole heist workflow (mission start, setups, finale, results) from the screen, "
+        "resuming from persisted progress without repeating completed steps. Hands off to the human "
+        "(pauses the agent) on anything it cannot do. heist_id: cluckin_bell. UNVERIFIED on the real game."
+    )
+    async def run_heist(heist_id: str = "cluckin_bell", resume: bool = True) -> dict[str, Any]:
+        return await anyio.to_thread.run_sync(facade.run_heist, heist_id, resume)
+
     @server.tool(
         description="Switch to (or confirm) an Invite-Only GTA Online session via the pause menu. UNVERIFIED."
     )
@@ -126,11 +143,14 @@ def build_server(facade: SkillFacade) -> Any:
     ) -> dict[str, Any]:
         return facade.configure_heist_board(heist_id, approach, targets_json, cuts_json)
 
-    @server.tool(description="STUB (Phase 3): quick restart / abort / replan after a mission failure.")
+    @server.tool(
+        description="On the MISSION FAILED screen: quick_restart, abort_to_freemode (Quit), or replan "
+        "(read the failure reason and options without pressing anything). UNVERIFIED on the real game."
+    )
     async def handle_mission_failure(
         action: Literal["quick_restart", "abort_to_freemode", "replan"],
     ) -> dict[str, Any]:
-        return facade.handle_mission_failure(action)
+        return await anyio.to_thread.run_sync(facade.handle_mission_failure, action)
 
     @server.tool(description="Latch the emergency stop: releases all inputs and cancels the running skill.")
     async def emergency_stop(reason: str) -> dict[str, Any]:

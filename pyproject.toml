@@ -29,7 +29,7 @@ gtao-agent = "gtao_agent.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-gtao_agent = ["i18n/*.json", "data/*.json"]
+gtao_agent = ["i18n/*.json", "data/*.json", "data/heists/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -40,7 +40,7 @@ python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
 warn_unused_ignores = false
-files = ["src/gtao_agent"]
+files = ["src/gtao_agent", "benchmarks"]
 
 [[tool.mypy.overrides]]
 module = ["pytesseract", "vgamepad", "dxcam", "pynput", "pynput.*", "PIL", "PIL.*"]

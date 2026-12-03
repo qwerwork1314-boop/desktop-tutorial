@@ -21,6 +21,7 @@ SPEC_TOOLS = {
     "solve_minigame",
     "configure_heist_board",
     "handle_mission_failure",
+    "run_heist",
     "emergency_stop",
 }
 
@@ -57,10 +58,18 @@ def test_stubs_are_explicit(rt):
         f.navigate_to_objective("drive", True, 10),
         f.solve_minigame("casino_fingerprint", 10),
         f.configure_heist_board("cayo_perico", "stealth", "{}", "{}"),
-        f.handle_mission_failure("quick_restart"),
         f.manage_org_and_vehicle("call_mechanic"),
     ):
         assert res["outcome"] == "stub" and res["verification"] == "STUB" and not res["ok"]
+
+
+def test_mission_failure_tool_is_implemented_and_reads_the_screen(rt):
+    f = SkillFacade(rt)
+    assert f.handle_mission_failure("quick_restart")["outcome"] == "blocked"  # still paused
+    rt.governor.resume(None)
+    res = f.handle_mission_failure("replan")
+    assert res["outcome"] == "failed" and "not on a MISSION FAILED screen" in res["detail"]
+    assert f.handle_mission_failure("explode")["outcome"] == "failed"
 
 
 def test_combat_stub_toggles_auto_snacks(rt):
@@ -153,6 +162,9 @@ def test_mcp_server_contract(rt):
         } <= resources
         templates = {t.uri_template for t in await server.list_resource_templates()}
         assert "gtao://memory/history/{heist_id}" in templates
+        assert "gtao://heist/progress/{heist_id}" in templates
+        prog = json.loads(list(await server.read_resource("gtao://heist/progress/cluckin_bell"))[0].content)
+        assert prog["progress"] is None and len(prog["missions"]) == 6
         res = await server.call_tool("solve_minigame", {"type": "casino_fingerprint"})
         payload = json.loads(res.content[0].text)
         assert payload["outcome"] == "stub"

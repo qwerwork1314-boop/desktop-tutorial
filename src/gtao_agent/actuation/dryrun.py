@@ -26,15 +26,25 @@ class DryRunActuator(ActuatorBackend):
         self.events: list[InputEvent] = []
         self.down: set[Key] = set()
         self.axes: dict[Axis, float] = {}
-        self._on_key_down = on_key_down
+        #: notified after every key-down (simulated games react to presses here)
+        self.key_listeners: list[Callable[[Key], None]] = [on_key_down] if on_key_down else []
+
+    @property
+    def _on_key_down(self) -> Callable[[Key], None] | None:
+        """Single-listener view kept for older callers (tests, benchmark harness)."""
+        return self.key_listeners[0] if self.key_listeners else None
+
+    @_on_key_down.setter
+    def _on_key_down(self, cb: Callable[[Key], None] | None) -> None:
+        self.key_listeners = [cb] if cb is not None else []
 
     def key_down(self, key: Key) -> None:
         self._notify()
         with self._lock:
             self.events.append(InputEvent(self._now(), "down", key.value))
             self.down.add(key)
-        if self._on_key_down:
-            self._on_key_down(key)
+        for cb in list(self.key_listeners):
+            cb(key)
 
     def key_up(self, key: Key) -> None:
         self._notify()

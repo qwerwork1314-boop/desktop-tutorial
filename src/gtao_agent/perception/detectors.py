@@ -60,7 +60,24 @@ def read_bar(image: ImageBGR, spec: BarSpec) -> BarReading | None:
         score = fill_cum[k] + (empty_cum[n] - empty_cum[k])
         if score > best_score:
             best_k, best_score = k, int(score)
+    if best_k == 0 and not _tinted_like(cols, spec.empty_bgr):
+        # an all-"empty" reading on a neutral grey patch is a dark screen (menu, error,
+        # night sky), not an empty bar: the bar's empty colour is tinted
+        return None
     return BarReading(fill=best_k / n, confidence=coverage)
+
+
+def _tinted_like(cols: np.ndarray, refs: list[tuple[int, int, int]], min_chroma: float = 12.0) -> bool:
+    """True if the strip's average colour has (roughly) the hue cast of a reference."""
+    mean = cols.reshape(-1, 3).mean(axis=0)
+    chroma = float(mean.max() - mean.min())
+    if chroma < min_chroma:
+        return False
+    for ref in refs:
+        r = np.asarray(ref, np.float32)
+        if float(r.max() - r.min()) >= min_chroma and int(np.argmax(r)) == int(np.argmax(mean)):
+            return True
+    return False
 
 
 def count_wanted_stars(image: ImageBGR, layout: HudLayout, min_lit_frac: float = 0.12) -> int:

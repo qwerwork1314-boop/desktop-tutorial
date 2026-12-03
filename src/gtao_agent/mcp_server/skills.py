@@ -9,16 +9,19 @@ from __future__ import annotations
 
 import base64
 import time
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 import cv2
 
 from gtao_agent.core.blackboard import OrgStatus
-from gtao_agent.macros.base import MacroContext, MacroResult, Outcome, run_macro
+from gtao_agent.macros.base import MacroContext, MacroError, MacroResult, Outcome, run_macro
 from gtao_agent.macros.menu_nav import interaction_menu_action
 from gtao_agent.macros.session import ensure_invite_only_session
 from gtao_agent.runtime import AgentRuntime
 from gtao_agent.status import Verification
+
+if TYPE_CHECKING:
+    from gtao_agent.missions.definition import HeistDef
 
 OrgAction = Literal[
     "register_ceo",
@@ -252,12 +255,127 @@ class SkillFacade:
         )
 
     def handle_mission_failure(self, action: str) -> dict[str, Any]:
-        return self._record(
-            "handle_mission_failure",
-            {"action": action},
-            _stub("handle_mission_failure", "Phase 3"),
-            time.perf_counter(),
+        """Act on the MISSION FAILED screen: quick_restart, abort_to_freemode (Quit) or
+        replan (read-only: report the failure reason and the options on screen)."""
+        from gtao_agent.missions.runner import choose_failure_option
+        from gtao_agent.perception.mission import MissionPerception, ScreenKind
+
+        t0 = time.perf_counter()
+        args = {"action": action}
+        options = {"quick_restart": "quick_restart", "abort_to_freemode": "quit"}
+        if action not in (*options, "replan"):
+            res = MacroResult(Outcome.FAILED, f"unknown action {action!r}", Verification.SYNTHETIC_VERIFIED)
+            return self._record("handle_mission_failure", args, res.to_dict(), t0)
+
+        def skill(ctx: MacroContext) -> MacroResult:
+            mp = MissionPerception(ctx.perception.layout, ctx.perception.ocr)
+
+            def body() -> MacroResult:
+                if action == "replan":
+                    s = mp.read(ctx.fresh_frame())
+                    if s.kind is not ScreenKind.FAILED:
+                        raise MacroError(Outcome.FAILED, f"not on a MISSION FAILED screen ({s.kind.value})")
+                    return MacroResult(
+                        Outcome.OK,
+                        "failure screen read; choose quick_restart or abort_to_freemode",
+                        Verification.UNVERIFIED,
+                        {"reason": s.shard_sub, "options": list(s.menu_rows), "selected": s.menu_selected},
+                    )
+                ctx.require_permit()  # an acting choice reports "blocked" while paused, like any skill
+                after = choose_failure_option(ctx, mp, options[action])
+                return MacroResult(
+                    Outcome.OK,
+                    f"{action}: left the failure screen",
+                    Verification.UNVERIFIED,
+                    {"screen_after": after.summary()},
+                )
+
+            return run_macro(ctx, f"mission_failure:{action}", body)
+
+        res = self.rt.run_skill(f"handle_mission_failure:{action}", skill)
+        return self._record("handle_mission_failure", args, res.to_dict(), t0)
+
+    # -- Phase 3: heist workflow ------------------------------------------------------------
+    def run_heist(
+        self, heist_id: str = "cluckin_bell", resume: bool = True, definition: HeistDef | None = None
+    ) -> dict[str, Any]:
+        """Run a whole heist (setups, finale, results) with resume from persisted progress.
+
+        ``definition`` overrides the packaged JSON (tests and the simulator demo only)."""
+        from gtao_agent.missions.definition import available_heists, load_heist
+        from gtao_agent.missions.runner import HANDOFF_PAUSE, HeistRunner, RunnerConfig
+
+        t0 = time.perf_counter()
+        args = {"heist_id": heist_id, "resume": resume}
+        if heist_id not in available_heists():
+            res = MacroResult(
+                Outcome.FAILED,
+                f"unknown heist {heist_id!r}; available: {available_heists()}",
+                Verification.SYNTHETIC_VERIFIED,
+            )
+            return self._record("run_heist", args, res.to_dict(), t0)
+        heist = definition or load_heist(heist_id)
+        h, c = self.rt.cfg.heist, self.rt.cfg.control
+        rcfg = RunnerConfig(
+            unknown_grace_s=h.unknown_grace_s,
+            transition_timeout_s=h.transition_timeout_s,
+            await_start_timeout_s=h.await_start_timeout_s,
+            travel_timeout_s=h.travel_timeout_s,
+            objective_attempts=h.objective_attempts,
+            quick_restarts=h.quick_restarts,
+            full_restarts=h.full_restarts,
+            handoff_wait_s=h.handoff_wait_s,
+            preflight_invite_only=h.preflight_invite_only,
+            drive_preset=c.drive_preset,
+            flight_preset=c.flight_preset,
         )
+
+        def on_event(kind: str, detail: str, data: dict[str, Any]) -> None:
+            self.rt.emit(kind, detail, info=data)
+
+        def skill(ctx: MacroContext) -> MacroResult:
+            runner = HeistRunner(
+                ctx,
+                self.rt.memory,
+                heist,
+                rcfg,
+                now_utc=self.rt.clock.utcnow,
+                on_event=on_event,
+                request_human=lambda reason: self.rt.governor.pause(HANDOFF_PAUSE),
+            )
+            return runner.run(resume=resume)
+
+        res = self.rt.run_skill(f"heist:{heist_id}", skill)
+        out = res.to_dict()
+        out["trace"] = out["trace"][-15:]
+        return self._record("run_heist", args, out, t0)
+
+    def heist_progress(self, heist_id: str = "cluckin_bell") -> dict[str, Any]:
+        from gtao_agent.missions.definition import available_heists, load_heist
+        from gtao_agent.missions.progress import load_progress
+
+        if heist_id not in available_heists():
+            return {"heist_id": heist_id, "error": f"unknown heist; available: {available_heists()}"}
+        heist = load_heist(heist_id)
+        p = load_progress(self.rt.memory, heist_id)
+        done = set(p.completed) if p else set()
+        current = p.current if p else None
+        return {
+            "heist_id": heist_id,
+            "name": heist.name,
+            "verification": heist.verification,
+            "missions": [
+                {
+                    "id": m.id,
+                    "title": m.title,
+                    "kind": m.kind,
+                    "status": "completed" if m.id in done else "current" if m.id == current else "pending",
+                }
+                for m in heist.missions
+            ],
+            "progress": p.to_dict() if p else None,
+            "note": "progress is what this agent observed and persisted; it is not read from the game's save",
+        }
 
     def emergency_stop(self, reason: str) -> dict[str, Any]:
         t0 = time.perf_counter()

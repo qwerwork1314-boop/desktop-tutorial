@@ -1,4 +1,4 @@
-# gtao-agent — External GTA V Agent Framework (Phase 1)
+# gtao-agent — External GTA V Agent Framework (Phases 1–3)
 
 An **external-only** agent framework for GTA V. It sees the game only through screen
 capture (DXGI desktop duplication or a capture card) and acts only through a pluggable
@@ -16,6 +16,15 @@ integration, a minimal desktop dashboard and an offline CI test suite). It also 
 * analog output through a virtual gamepad, or proportional key pulsing on keyboard.
 
 Every Phase 2 piece is tested in closed loop against small simulators.
+
+**Phase 3** connects these into one runnable workflow for **The Cluckin' Bell Farm
+Raid**: wait for the contact's call, travel to the mission start, accept the job
+lobby, follow every setup mission's on-screen objectives, then the finale, and
+accept the results screen. The runner reacts to what the screen shows, saves its
+progress after every step, never relaunches a completed mission on resume, and
+hands control to a human when it does not recognise a screen or an objective. It is
+tested end to end against a mission simulator only: **a simulated raid is not an
+in-game raid.**
 
 > **Read [docs/LIMITATIONS.md](docs/LIMITATIONS.md) before using this on a real game.**
 > Every component is tagged `SYNTHETIC_VERIFIED`, `UNVERIFIED` or `STUB`. Nothing here
@@ -43,6 +52,9 @@ pip install -e ".[dev]"          # Python 3.12+; add ".[windows]" on Windows for
 
 gtao-agent selftest              # runs the macros against the built-in simulator (no game needed)
 gtao-agent selftest --phase2     # drive / helicopter / fingerprint solver against their simulators
+gtao-agent selftest --phase3     # the whole Cluckin' Bell workflow in the mission simulator
+gtao-agent heist cluckin_bell --sim            # same, with options (--limit N, --keyboard, --fresh, --db)
+gtao-agent heist cluckin_bell --live --config agent.toml   # real game (read the ToS warning first)
 gtao-agent dashboard             # desktop dashboard on the simulator (config/agent.example.toml for options)
 gtao-agent dashboard --mcp       # ...and serve the MCP server on http://127.0.0.1:8765/mcp
 gtao-agent mcp --transport stdio # headless runtime + MCP over stdio (for Codex to spawn)
@@ -102,16 +114,21 @@ src/gtao_agent/
   macros/        closed-loop menu navigation, Interaction-Menu actions, snack/armor policy,
                  Invite-Only session flow
   memory/        SQLite: properties, cooldown ledger, attempt history, income ledger
-  controllers/   PID helpers, GPS driving controller, helicopter flight controller
+  controllers/   PID helpers, GPS driving controller, helicopter flight controller,
+                 on-foot movement, police evasion, lock-on combat (NPCs, Invite-Only only)
   minigames/     Cayo Perico fingerprint cloner solver
+  missions/      heist definitions, objective-text rules, persisted progress,
+                 HeistRunner (observe → stage → act, resume-safe)
   orchestrator/  Codex CLI client, GoalContract (+ strict JSON schema), Strategist loop
   mcp_server/    SkillFacade (pure Python) + MCP server binding (official `mcp` SDK)
   dashboard/     view-model (tested) + Tkinter UI (en-US / zh-TW)
   sim/           SYNTHETIC renderer, SimulatedGame, simulator OCR oracle,
-                 driving / helicopter / fingerprint-minigame simulators
+                 driving / helicopter / fingerprint-minigame simulators,
+                 MissionWorld (phone call, lobby, objectives, PASSED/FAILED, results)
 ```
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/CODEX_SETUP.md](docs/CODEX_SETUP.md).
+繁體中文文件：[docs/zh-TW/](docs/zh-TW/)（使用指南、報告、效能基準、已知限制）。
 
 ## Roadmap
 
@@ -119,5 +136,5 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/CODEX_SETUP.md](docs/
 |---|---|---|
 | 1 | Core, safety, actuation, capture, HUD perception, UI macros, Codex/MCP, dashboard, CI | **this repo** (see limitations) |
 | 2 | Driving, helicopter flight, minigame solvers (Cayo fingerprint) | **done; checked against simulators only** (see limitations). Casino fingerprint, keypad and plasma cutter are still stubs |
-| 3 | First end-to-end heist slice + failure recovery | not started |
+| 3 | The Cluckin' Bell Farm Raid end to end (6 missions) + failure recovery | **done; checked against the mission simulator only.** Live-game runs: 未驗證 / unverified |
 | 4 | Rotation scheduler, co-op lobby layer, installer | not started |

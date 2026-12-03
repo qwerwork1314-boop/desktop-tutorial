@@ -80,3 +80,35 @@ frame ─► minimap crop ─┬─ gps_heading (route ring)  ─► PD steer �
   up to the current time *before* every input change, through
   `DryRunActuator.pre_change`. A sequence of inputs between two frames is therefore
   simulated faithfully.
+
+## Phase 3: heist workflow
+
+```
+              ┌──────────── HeistRunner loop (one skill slot) ────────────┐
+ frame ─► MissionPerception.read ─► _reconcile(progress) ─► select_stage ─► stage_<name>
+              │  screen kind, objective,       ▲  resume safety          │   acts via controllers /
+              │  shard, menus, payout,         │                         │   press_until (non-idempotent)
+              │  radar blips, reticle          └── save_progress ◄───────┘
+              └─ UNKNOWN / unmatched objective / minigame ─► HandoffRequired ─► governor pause "heist_handoff"
+```
+
+* **Data, not code, describes the heist.** `data/heists/cluckin_bell.json` lists the
+  six missions in order. `data/objective_rules.json` maps objective text to an
+  action. Neither scripts mission content: the runner acts on whatever objective
+  line the screen shows, and hands off anything it does not recognise.
+* **Stages** are chosen from the observed screen plus the persisted progress. Each
+  stage has an observable entry condition, an observable success condition, a
+  timeout and a recovery path (table in `missions/runner.py`). A key press or an
+  elapsed timer never counts as progress.
+* **Resume safety.** `HeistProgress` (SQLite key `heist:<id>:progress`) stores
+  completed missions, whether the current mission was launched, whether MISSION
+  PASSED was seen and whether its payout was recorded. It is saved before and after
+  every non-repeatable action. A resumed run therefore never relaunches a completed
+  mission, never re-accepts a lobby it already left, and never records income twice.
+* **Failure recovery.** MISSION FAILED → quick restart (×2) → restart (×1) → quit
+  and hand off. Every attempt is written to the attempt history with its failure
+  reason.
+* **Simulator.** `sim/mission_sim.py` (`MissionWorld`) composes the on-foot, car and
+  helicopter bodies, draws every mission screen, reacts to dry-run inputs, and can
+  inject faults: slow loading, unknown screens, dropped frames, lost key presses and
+  forced failures.

@@ -1,0 +1,27 @@
+{
+  "id": "cluckin_bell",
+  "name": "The Cluckin' Bell Farm Raid",
+  "verification": "UNVERIFIED",
+  "notes": [
+    "Mission names and order come from public guides (Chop Shop update, March 2024); none of this was checked against the game by this project.",
+    "Guides disagree on whether Slush Fund counts as a setup and on parts of the finale; the workflow does not script mission content, it follows the on-screen objective text.",
+    "The heist is started from a phone call by Vincent Effenburger and a contact corona; subsequent missions are assumed to start the same way (UNVERIFIED)."
+  ],
+  "sources": [
+    "https://www.gamesradar.com/gta-online-cluckin-bell-farm-raid/",
+    "https://www.gtaboom.com/cluckin-bell-farm-raid-walkthrough-5222",
+    "https://www.pushsquare.com/guides/gta-online-how-to-start-the-cluckin-bell-farm-raid",
+    "https://gtabase.com/gta-online/jobs/contact-missions/the-cluckin-bell-farm-raid"
+  ],
+  "contact": "Vincent",
+  "freemode_mode": "vehicle",
+  "mission_start_mode": "on_foot",
+  "missions": [
+    {"id": "slush_fund", "title": "Slush Fund", "kind": "setup", "timeout_s": 1800},
+    {"id": "breaking_and_entering", "title": "Breaking and Entering", "kind": "setup", "timeout_s": 1800},
+    {"id": "concealed_weapons", "title": "Concealed Weapons", "kind": "setup", "timeout_s": 1800},
+    {"id": "hit_and_run", "title": "Hit and Run", "kind": "setup", "timeout_s": 1800},
+    {"id": "disorganized_crime", "title": "Disorganized Crime", "kind": "setup", "timeout_s": 1800},
+    {"id": "scene_of_the_crime", "title": "Scene of the Crime", "kind": "finale", "timeout_s": 2700}
+  ]
+}

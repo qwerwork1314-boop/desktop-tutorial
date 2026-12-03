@@ -1,0 +1,15 @@
+{
+  "verification": "UNVERIFIED",
+  "notes": "Objective-text rules, first match wins (case-insensitive regex on the normalised objective line). Wording is modelled on typical GTA Online objective phrasing, not copied from the game; edit for your game version and language.",
+  "rules": [
+    {"id": "hack", "pattern": "\\b(hack|crack|bypass|download|decrypt)\\b", "action": "minigame", "note": "no solver for heist hacking minigames: hand off"},
+    {"id": "lose_cops", "pattern": "\\blose (the )?(cops|police|wanted level|your wanted level)\\b", "action": "evade"},
+    {"id": "combat", "pattern": "\\b(kill|take out|eliminate|defend|clear|fight off|destroy|neutralize)\\b", "action": "combat"},
+    {"id": "keep_moving", "pattern": "\\bkeep (the )?\\w+ moving\\b", "action": "hold_throttle"},
+    {"id": "enter_vehicle", "pattern": "^(get|climb|hop) (back )?in(to)? |^steal (the|a) ", "action": "enter_vehicle"},
+    {"id": "fly", "pattern": "^fly (to|over)\\b|^land (at|on|the)\\b", "action": "fly"},
+    {"id": "travel", "pattern": "^(go|head|drive|return|get|ride|escape) (back )?to\\b|\\bdeliver\\b|^(take|bring) .+ to\\b|^reach\\b|^meet\\b", "action": "travel"},
+    {"id": "interact", "pattern": "^(collect|pick up|grab|search|plant|use|open|retrieve|unlock|place|steal)\\b", "action": "interact"},
+    {"id": "wait", "pattern": "^(wait|stay|remain|hold)\\b", "action": "wait"}
+  ]
+}

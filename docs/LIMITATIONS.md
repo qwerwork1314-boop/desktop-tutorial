@@ -1,4 +1,4 @@
-# Verification status & known limitations (Phases 1–2)
+# Verification status & known limitations (Phases 1–3)
 
 Status legend:
 
@@ -44,11 +44,22 @@ while this was built.
 | Driving controller (`drive_to_objective`) | SYNTHETIC_VERIFIED in sim / UNVERIFIED in game | Follows the GPS route with PD steering, checks for arrival at the blip, and recovers from being stuck (no map motion while throttling → reverse with counter-steer). **No traffic, pedestrian or obstacle avoidance and no lane keeping:** it only follows the route line. The kinematic car model is not GTA's handling. |
 | Helicopter controller (`fly_to_objective`) | SYNTHETIC_VERIFIED in sim / UNVERIFIED in game | Phases: takeoff, cruise, approach, descend, landed. Tested with keyboard and analog input and with wind. **No landing-zone safety check** (slopes, water, rooftops, trees) and no terrain or building avoidance: it flies straight to the blip at cruise altitude. |
 | Cayo fingerprint solver (`solve_cayo_fingerprint`) | SYNTHETIC_VERIFIED in sim / UNVERIFIED in game | Uses normalised cross-correlation per strip, against blurred, noisy and shifted synthetic strips. Screen positions, the selected-strip marker, the key bindings and the submit key are assumptions about the real minigame. The real minigame also has a timer and limited attempts, which the solver does not model. |
-| `navigate_to_objective` foot/swim, `stealth=true` | STUB | Phase 3 |
-| `solve_minigame`: casino_fingerprint, keypad, plasma_cutter | STUB | Phase 3 |
-| `execute_combat_or_stealth` | STUB | Only its `auto_snacks` flag works (it toggles the snack/armor policy). Phase 3. |
-| `configure_heist_board`, `handle_mission_failure` | STUB | Phase 3 |
-| Phone actions (`call_mechanic`, `claim_mmi`) | STUB | Phase 2 |
+| Mission-screen perception (`perception/mission.py`) | SYNTHETIC_VERIFIED / UNVERIFIED in game | Classifies loading, cutscene, phone call, job lobby, title card, MISSION PASSED / FAILED, gameplay and unknown. Reads the objective line, help text, shard text, lobby and failure menus, results lines and payout. Tested with the simulator oracle and with real Tesseract on synthetic frames. Every region, colour and keyword (`ScreenVocabulary`) is an assumption: GTA draws the MISSION PASSED shard in a display font that Tesseract has not been tested on, and a localised (non-English) game needs a new vocabulary. |
+| Overlay-text OCR (`prepare_overlay_text`) | SYNTHETIC_VERIFIED | Keeps bright glyphs that touch a dark outline and skips OCR when none are found, so an empty region is read as "" instead of hallucinated text. Untested on real HDR frames and real subtitle fonts. |
+| Radar threat blips, reticle lock-on, on-foot radar scale | SYNTHETIC_VERIFIED | Assumes blue police and red enemy blips, a red-tinted reticle when locked, and a fixed radar scale on foot. Real radar zoom and blip art are unverified. |
+| Heist definition (`data/heists/cluckin_bell.json`) | UNVERIFIED | Six missions in order (Slush Fund → … → Scene of the Crime), taken from public guides. Not checked in game. The workflow does not script mission content: it follows the on-screen objective text. |
+| Objective rules (`data/objective_rules.json`) | UNVERIFIED | Nine keyword rules map objective text to an action (travel, enter vehicle, interact, evade, combat, hold, wait, minigame). Anything unmatched is handed to a human. The real objective wording is unverified. |
+| Heist runner (`missions/runner.py`) | SYNTHETIC_VERIFIED in sim / UNVERIFIED in game | Observe → stage → act loop. Every stage has an entry condition, a success condition, a timeout and a recovery path. Persists progress after each step, so a resumed run never relaunches a completed mission or presses a non-idempotent button twice. Tested end to end in `MissionWorld`, with slow loading, unknown screens, cancels at five points, E-Stop / pause / focus loss, mission failure and lost key presses. **No simulator pass is an in-game raid.** |
+| On-foot movement (`controllers/on_foot.py`) | SYNTHETIC_VERIFIED in sim / UNVERIFIED in game | Walks toward the radar blip. No obstacle, door or stair handling; a blocked path ends in a handoff after the attempt limit. |
+| Evade (`controllers/evade.py`) | SYNTHETIC_VERIFIED in sim / UNVERIFIED in game | Drives away from police blips until the wanted level clears. The sim's police are a crude chaser; real GTA police roadblocks and helicopters are not modelled. |
+| Combat (`controllers/combat.py`) | SYNTHETIC_VERIFIED in sim / UNVERIFIED in game | Uses only the game's own lock-on (aim → lock → fire) against NPC targets. Refuses (handoff) unless the session is INVITE_ONLY and the backend is a gamepad. No cover, no weapon choice, no healing beyond the snack policy. |
+| `handle_mission_failure` (MCP tool) | SYNTHETIC_VERIFIED / UNVERIFIED in game | `replan` reads the failure reason and menu rows without pressing anything. `quick_restart` and `abort_to_freemode` choose the matching row and confirm. Failure-menu labels are assumed. |
+| `run_heist` (MCP tool, `gtao-agent heist`) | SYNTHETIC_VERIFIED in sim / UNVERIFIED in game | Runs the heist runner in the skill slot. Its `verification` is `SYNTHETIC_VERIFIED` only when the frames come from the simulator, and `UNVERIFIED` otherwise. |
+| `navigate_to_objective` foot/swim, `stealth=true` (MCP tool) | STUB | The MCP tool still stubs these modes. On-foot travel exists inside the heist runner. Swimming and stealth do not exist anywhere. |
+| `solve_minigame`: casino_fingerprint, keypad, plasma_cutter | STUB | Inside the heist runner, an objective that looks like a minigame is handed to a human. |
+| `execute_combat_or_stealth` (MCP tool) | STUB | Only its `auto_snacks` flag works. Combat exists inside the heist runner, under the restrictions above. |
+| `configure_heist_board` | STUB | Public guides describe the Cluckin' Bell Farm Raid as a chain of contact missions with no planning board, so Phase 3 does not need it. |
+| Phone actions (`call_mechanic`, `claim_mmi`) | STUB | Not implemented. The heist runner waits for the contact's call instead of dialling. |
 
 ## Speed-path assumptions (unverified on the real game)
 
@@ -69,14 +80,39 @@ while this was built.
 * Keeping the player from being kicked for AFK. The watchdog warns and does nothing
   else.
 
-## Known gaps to close before Phase 3
+## Phase 3: what the simulator does not prove
+
+The mission simulator (`sim/mission_sim.py`) runs six invented scripts that use the
+real mission names. Their steps, distances, timings and payouts are made up so the
+workflow touches every action type. A clean simulated raid shows that the stage
+logic, resume safety and recovery paths work. It does **not** show that the agent
+can read the real game's screens, recognise its real objective wording, or survive
+its real traffic, police and gunfights.
+
+Live-game risks, roughly in the order they are likely to bite:
+
+1. **Screen reading.** The shard, objective and results regions, the colours and the
+   keywords are guesses. If the real screens do not match, the runner sees UNKNOWN
+   and hands off after `unknown_grace_s` (it does not press anything blind).
+2. **Objective wording.** Objectives that no rule matches are handed off. Expect
+   several handoffs on a first live run until `data/objective_rules.json` is edited.
+3. **Driving and flying.** No traffic or obstacle avoidance, no landing-zone check.
+   Failures surface as "stuck" or timeouts and end in a retry, then a handoff.
+4. **Combat.** Lock-on only, no cover. Expect deaths and mission failures; the runner
+   quick-restarts twice, restarts once, then quits and hands off.
+5. **Input.** SendInput is keyboard-only. Analog steering and combat need the
+   virtual gamepad (`vgamepad` / ViGEmBus), which has not been run here.
+6. **Account risk.** Automating GTA Online can violate Rockstar's terms. See the
+   README.
+
+## Known gaps
 
 1. Record real captures (1080p, 1440p, 21:9) with ground-truth labels. Save them as
-   `origin: "recorded"` fixture sets, recalibrate `HudLayout`, and promote detectors to
-   CAPTURE_VERIFIED.
-2. Batch the menu OCR, for example by reading only the newly revealed row while
-   scrolling.
-3. Classify alert and error screens (Rockstar services, transaction failures) with OCR.
-4. Record real drives, flights and fingerprint screens to tune the controller gains
-   and the minigame layout. Every controller gain in this repository was tuned
-   against the simulators only.
+   `origin: "recorded"` fixture sets, recalibrate `HudLayout` and `MissionLayout`,
+   and promote detectors to CAPTURE_VERIFIED.
+2. Classify alert and error screens (Rockstar services, transaction failures) with OCR.
+3. Record real drives, flights, firefights and fingerprint screens to tune the
+   controller gains and the minigame layout. Every controller gain in this
+   repository was tuned against the simulators only.
+4. Collect the real objective lines for all six Cluckin' Bell missions and turn them
+   into rules and a replay test.

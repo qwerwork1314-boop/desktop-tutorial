@@ -162,6 +162,8 @@ def cmd_selftest(args: argparse.Namespace) -> int:
 
     if args.phase2:
         return _selftest_phase2()
+    if args.phase3:
+        return _run_sim_heist("cluckin_bell", limit=None, db=":memory:", resume=False, keyboard=False)
     cfg = AgentConfig(
         capture="sim", ocr="tesseract" if args.tesseract else "sim_oracle", db_path=Path(":memory:")
     )
@@ -203,6 +205,95 @@ def _selftest_phase2() -> int:
         ok = ok and res["outcome"] == "ok"
     print(json.dumps(out, indent=1, default=str))
     return 0 if ok else 1
+
+
+def _run_sim_heist(heist_id: str, limit: int | None, db: str, resume: bool, keyboard: bool) -> int:
+    """Run the heist workflow against the SYNTHETIC mission simulator in virtual time."""
+    import time
+
+    from gtao_agent.actuation.dryrun import DryRunActuator
+    from gtao_agent.config import AgentConfig
+    from gtao_agent.core.clock import FakeClock
+    from gtao_agent.mcp_server.skills import SkillFacade
+    from gtao_agent.memory.db import Memory
+    from gtao_agent.missions.definition import load_heist
+    from gtao_agent.perception.layout import HudLayout
+    from gtao_agent.runtime import AgentRuntime
+    from gtao_agent.sim.mission_sim import MissionWorld, cluckin_bell_scripts
+    from gtao_agent.sim.oracle_ocr import OracleOcr
+
+    if heist_id != "cluckin_bell":
+        print(json.dumps({"error": f"no simulator script for {heist_id!r}"}))
+        return 2
+    clock = FakeClock()
+    backend = DryRunActuator(clock.monotonic, analog=not keyboard)
+    scripts = cluckin_bell_scripts()[: limit or None]
+    world = MissionWorld(clock.monotonic, backend, scripts)
+    cfg = AgentConfig(capture="sim_mission", ocr="sim_oracle", db_path=Path(db))
+    rt = AgentRuntime(cfg, clock, world, backend, OracleOcr(world), Memory(cfg.db_path), HudLayout())
+    rt.governor.resume(None)
+    facade = SkillFacade(rt)
+    heist = load_heist(heist_id)
+    if limit:  # run the first ``limit`` missions only (quick demo)
+        heist = heist.model_copy(update={"missions": heist.missions[:limit]})
+    wall = time.perf_counter()
+    try:
+        res = facade.run_heist(heist_id, resume=resume, definition=heist)
+    finally:
+        rt.stop()
+    out = {
+        "note": "SIMULATED mission flow + dry-run actuator; a simulator pass is NOT an in-game raid",
+        "outcome": res["outcome"],
+        "detail": res["detail"],
+        "verification": res["verification"],
+        "game_seconds": round(clock.monotonic() - 1000.0, 1),
+        "wall_seconds": round(time.perf_counter() - wall, 1),
+        "completed": res["data"].get("completed"),
+        "payouts": res["data"].get("payouts"),
+        "launches": dict(world.launches),
+        "results_accepted": dict(world.results_accepted),
+        "handoff": res["data"].get("handoff"),
+    }
+    print(json.dumps(out, indent=1, default=str))
+    return 0 if res["outcome"] == "ok" else 1
+
+
+def cmd_heist(args: argparse.Namespace) -> int:
+    """Run a heist workflow: ``--sim`` in the simulator, ``--live`` on the configured game capture."""
+    if args.sim:
+        return _run_sim_heist(args.heist_id, args.limit, args.db or ":memory:", not args.fresh, args.keyboard)
+    if not args.live:
+        print(
+            "choose --sim (simulator) or --live (real game: read docs/zh-TW/USER_GUIDE.md and the ToS warning first)"
+        )
+        return 2
+    import time
+
+    from gtao_agent.mcp_server.skills import SkillFacade
+    from gtao_agent.runtime import build_runtime
+    from gtao_agent.safety.governor import PAUSE_USER
+
+    cfg = _cfg(args)
+    if cfg.capture.startswith("sim"):
+        print("--live needs a real capture source in --config (capture = dxgi / capture_card)")
+        return 2
+    print(
+        "WARNING: automating GTA Online can violate Rockstar's Terms of Service and risk your account.\n"
+        "Inputs are released on Ctrl+Shift+Backspace (E-Stop), focus loss, or any manual input."
+    )
+    rt = build_runtime(cfg)
+    rt.start()
+    wire_safety(rt)
+    try:
+        for i in range(args.countdown, 0, -1):
+            print(f"starting in {i}s - switch to the game window")
+            time.sleep(1)
+        rt.governor.resume(PAUSE_USER)
+        res = SkillFacade(rt).run_heist(args.heist_id, resume=not args.fresh)
+        print(json.dumps(res, indent=1, default=str, ensure_ascii=False))
+        return 0 if res["outcome"] == "ok" else 1
+    finally:
+        rt.stop()
 
 
 def cmd_bench(args: argparse.Namespace) -> int:
@@ -311,6 +402,19 @@ def main(argv: list[str] | None = None) -> int:
     st.add_argument(
         "--phase2", action="store_true", help="run driving, helicopter and fingerprint solver sims"
     )
+    st.add_argument(
+        "--phase3", action="store_true", help="run the Cluckin' Bell heist workflow in the mission simulator"
+    )
+    h = add("heist", cmd_heist, "run a heist workflow (setups -> finale -> results)")
+    h.add_argument("heist_id", nargs="?", default="cluckin_bell")
+    mode = h.add_mutually_exclusive_group()
+    mode.add_argument("--sim", action="store_true", help="SYNTHETIC mission simulator in virtual time")
+    mode.add_argument("--live", action="store_true", help="real game via the configured capture/actuator")
+    h.add_argument("--fresh", action="store_true", help="ignore saved progress and start a new run")
+    h.add_argument("--db", help="SQLite file for progress (sim default: in-memory)")
+    h.add_argument("--limit", type=int, help="sim only: run the first N missions")
+    h.add_argument("--keyboard", action="store_true", help="sim only: keyboard backend instead of a gamepad")
+    h.add_argument("--countdown", type=int, default=5, help="live only: seconds before inputs start")
     b = add("bench", cmd_bench, "measure capture/perception/OCR latency (use --config for your real capture)")
     b.add_argument("--frames", type=int, default=120)
     g = add("goal", cmd_goal, "parse a natural-language command into a GoalContract")

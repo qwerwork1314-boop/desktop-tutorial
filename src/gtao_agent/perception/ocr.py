@@ -35,11 +35,22 @@ class OcrBackend(Protocol):
     def read_region(self, image: ImageBGR, rect: PixelRect) -> OcrResult: ...
 
 
-def read_regions(ocr: OcrBackend, image: ImageBGR, rects: list[PixelRect]) -> list[OcrResult]:
-    """Read several regions, in one batched call when the backend supports it."""
+def read_regions(
+    ocr: OcrBackend, image: ImageBGR, rects: list[PixelRect], *, overlay: bool = False
+) -> list[OcrResult]:
+    """Read several regions, in one batched call when the backend supports it.
+
+    ``overlay=True`` marks HUD text drawn over the 3-D scene (objective line, centre
+    shards, help boxes) rather than text on a menu's flat background; backends that
+    support it (``supports_overlay``) binarise it differently and skip regions without
+    glyph evidence instead of reading scene texture as letters.
+    """
     batch = getattr(ocr, "read_regions", None)
     if callable(batch):
-        out: list[OcrResult] = batch(image, rects)
+        if overlay and getattr(ocr, "supports_overlay", False):
+            out: list[OcrResult] = batch(image, rects, overlay=True)
+        else:
+            out = batch(image, rects)
         return out
     return [ocr.read_region(image, r) for r in rects]
 
@@ -73,9 +84,53 @@ def prepare_for_ocr(img: ImageBGR, scale: float = 2.0) -> np.ndarray:
     return cv2.copyMakeBorder(bw, 12, 12, 12, 12, cv2.BORDER_CONSTANT, value=255)
 
 
+def prepare_overlay_text(
+    img: ImageBGR, target_h: int = 64, min_text_frac: float = 0.004
+) -> np.ndarray | None:
+    """Binarise HUD text drawn over the game scene; None if the region holds no glyphs.
+
+    GTA draws on-scene text bright (white objectives, gold/red shards) with a dark
+    outline or drop shadow.  Bright connected components that mostly touch dark pixels
+    are kept; smooth bright areas of the scene (sky, lamps, bright walls) are not.  An
+    empty result means "no text here", so OCR is not run and cannot hallucinate letters
+    from texture.  The crop is rescaled so the line is ``target_h`` pixels tall.
+    """
+    h, w = img.shape[:2]
+    if h < 4 or w < 4:
+        return None
+    v = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)[:, :, 2]
+    bright = (v >= 170).astype(np.uint8)
+    dark = (v <= 90).astype(np.uint8)
+    k = max(3, (h // 10) | 1)
+    near_dark = cv2.dilate(dark, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(bright, connectivity=8)
+    if n <= 1:
+        return None
+    lab = np.asarray(labels, np.int64).ravel()
+    touch = np.bincount(lab, weights=near_dark.ravel().astype(np.float64), minlength=n)
+    area = np.asarray(stats[:, cv2.CC_STAT_AREA], np.float64)
+    keep = (area >= 4) & (touch >= 0.3 * np.maximum(area, 1))
+    big = (stats[:, cv2.CC_STAT_HEIGHT] >= 0.95 * h) & (stats[:, cv2.CC_STAT_WIDTH] >= 0.5 * w)
+    keep &= ~big  # a bright slab spanning the region is scene, not a glyph
+    keep[0] = False
+    mask = keep[labels]
+    if float(mask.mean()) < min_text_frac:
+        return None
+    out: np.ndarray = np.where(mask, 0, 255).astype(np.uint8)
+    scale = max(0.5, min(3.0, target_h / h))
+    if scale != 1.0:
+        interp = cv2.INTER_AREA if scale < 1 else cv2.INTER_CUBIC
+        resized = cv2.resize(out, None, fx=scale, fy=scale, interpolation=interp)
+        _, binary = cv2.threshold(resized, 127, 255, cv2.THRESH_BINARY)
+        out = np.asarray(binary, np.uint8)
+    bordered: np.ndarray = cv2.copyMakeBorder(out, 12, 12, 12, 12, cv2.BORDER_CONSTANT, value=255)
+    return bordered
+
+
 class TesseractOcr:
     name = "tesseract"
     verification = Verification.SYNTHETIC_VERIFIED
+    supports_overlay = True
 
     def __init__(self, psm: int = 7, lang: str = "eng") -> None:
         import pytesseract
@@ -101,7 +156,7 @@ class TesseractOcr:
         return self.read_regions(image, [rect])[0]
 
     # -- batched ---------------------------------------------------------------------
-    def read_regions(self, image: ImageBGR, rects: list[PixelRect]) -> list[OcrResult]:
+    def read_regions(self, image: ImageBGR, rects: list[PixelRect], overlay: bool = False) -> list[OcrResult]:
         """OCR many single-line regions with ONE Tesseract call.
 
         Each region is binarised, then all are stacked into one tall canvas with blank
@@ -117,7 +172,11 @@ class TesseractOcr:
             if roi.size == 0:
                 results[i] = OcrResult("", 0.0)
                 continue
-            p = prepare_for_ocr(roi)
+            prep = prepare_overlay_text(roi) if overlay else prepare_for_ocr(roi)
+            if prep is None:  # no glyph evidence: nothing to read
+                results[i] = OcrResult("", 0.0)
+                continue
+            p = prep
             key = hashlib.blake2b(p.tobytes(), digest_size=16).digest() + bytes(str(p.shape), "ascii")
             hit = self._cache.get(key)
             if hit is not None:
