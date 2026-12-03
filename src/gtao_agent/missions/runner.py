@@ -142,6 +142,7 @@ class HeistRunner:
         self._objective_attempts: dict[tuple[str, str], int] = {}
         self._mission_t0: float | None = None
         self._travel_attempts = 0
+        self._recheck_launch = False  # set after a handoff: re-derive ``launched`` from the screen
         self._skills = skills or {}
         self._frame: Frame | None = None
         self._last_travel: MacroResult | None = None
@@ -208,6 +209,9 @@ class HeistRunner:
         existing = load_progress(self.memory, self.heist.id) if resume else None
         if existing is not None and not existing.done:
             self.progress = existing
+            # a human had control: whatever they did, "the mission is still running"
+            # must be seen on screen again before it is trusted
+            self._recheck_launch = existing.handoff is not None
             self.progress.handoff = None
             self.emit(
                 "resume", f"completed={existing.completed} current={existing.current}", run_id=existing.run_id
@@ -227,6 +231,8 @@ class HeistRunner:
                 if self._all_done():
                     return self._finished()
                 screen = self.observe()
+                if self._recheck_launch:
+                    self._recheck_launched(screen)
                 self._reconcile(screen)
                 if self._all_done():
                     return self._finished()
@@ -272,6 +278,7 @@ class HeistRunner:
             "heist_id": p.heist_id,
             "run_id": p.run_id,
             "completed": list(p.completed),
+            "inferred": list(p.inferred),
             "current": p.current,
             "payouts": dict(p.payouts),
             "restarts": dict(p.restarts),
@@ -341,9 +348,64 @@ class HeistRunner:
         if s.kind is ScreenKind.TITLE_CARD and p.current is not None:
             m = self.heist.by_title(s.shard)
             if m is not None and m.id != p.current and m.id not in p.completed:
+                self._credit_earlier(m, f"title card {s.shard!r}")
                 self.emit("mission_corrected", f"{p.current} -> {m.id}")
                 p.current = m.id
                 self.save()
+
+    def _credit_earlier(self, m: MissionDef, evidence: str) -> None:
+        """A later mission is on offer, so every earlier one must already be finished.
+
+        This happens when the human completed a mission (e.g. after a handoff) while the
+        agent was stopped.  Those missions are marked completed *without* a payout (it
+        was never seen) and listed in ``progress.inferred``.  Relies on the missions
+        unlocking strictly in the definition's order (UNVERIFIED); if the order were
+        wrong, the earlier mission's lobby later triggers an "already completed" handoff
+        rather than a wrong action.
+        """
+        p = self.progress
+        order = [x.id for x in self.heist.missions]
+        if m.id not in order:
+            return
+        for mid in order[: order.index(m.id)]:
+            if mid in p.completed:
+                continue
+            if mid == p.current and p.attempt_id is not None:
+                self.memory.end_attempt(
+                    p.attempt_id, self.now_utc(), "success", notes=f"inferred complete: {evidence}"
+                )
+                p.attempt_id = None
+            p.completed.append(mid)
+            p.inferred.append(mid)
+            if mid == p.current:
+                p.current, p.launched, p.passed_seen, p.payout_recorded = None, False, False, False
+            self.emit("mission_inferred_complete", mid, evidence=evidence, completed=list(p.completed))
+        self.save()
+
+    def _recheck_launched(self, s: MissionScreen) -> None:
+        """After a handoff, re-derive ``launched`` from the first decisive screen.
+
+        The human may have finished (or quit) the mission while the agent was stopped.
+        Free-roam with no objective line then means "not in a mission": clearing
+        ``launched`` lets the runner travel to the next start blip instead of waiting
+        out ``transition_timeout_s``.  An objective line or a title card sets it again
+        (``_reconcile``); a lobby, results or failure screen is handled by its stage.
+        """
+        if s.kind not in (
+            ScreenKind.GAMEPLAY,
+            ScreenKind.PHONE,
+            ScreenKind.LOBBY,
+            ScreenKind.PASSED,
+            ScreenKind.FAILED,
+            ScreenKind.TITLE_CARD,
+        ):
+            return  # loading / cutscene / unknown: decide on a later frame
+        self._recheck_launch = False
+        p = self.progress
+        if p.launched and s.kind in (ScreenKind.GAMEPLAY, ScreenKind.PHONE) and not s.objective:
+            p.launched = False
+            self.save()
+            self.emit("launch_unconfirmed", p.current or "", screen=s.summary())
 
     def _identify(self, s: MissionScreen) -> MissionDef | None:
         for text in (s.shard_sub, s.shard, s.menu_title):
@@ -360,6 +422,11 @@ class HeistRunner:
         return None
 
     def _begin_attempt(self, mission_id: str) -> None:
+        if self.progress.attempt_id is not None:
+            # still open: the previous attempt ended off-screen (e.g. the human quit it)
+            self.memory.end_attempt(
+                self.progress.attempt_id, self.now_utc(), "aborted", notes="superseded by a new attempt"
+            )
         m = self.heist.mission(mission_id)
         phase = "finale" if m.kind == "finale" else f"prep:{m.id}"
         self.progress.attempt_id = self.memory.begin_attempt(
@@ -413,6 +480,7 @@ class HeistRunner:
             if self.ctx.actuator.permit().allowed and self.observe().state_key != before:
                 p.handoff = None
                 self._objective_attempts.clear()
+                self._recheck_launch = True
                 self.timer = StageTimer()
                 self.save()
                 self.emit("handoff_resumed", h.reason)
@@ -498,6 +566,7 @@ class HeistRunner:
         if m.id in p.completed:
             self._back_out_of_lobby(s)
             raise HandoffRequired(f"{m.title} is already completed; not launching it again", mission=m.id)
+        self._credit_earlier(m, f"lobby for {m.title!r}")
         if p.current != m.id:
             p.current, p.launched, p.passed_seen, p.payout_recorded = m.id, False, False, False
             self.save()
@@ -803,6 +872,7 @@ class HeistRunner:
             if m.id in p.completed:
                 self._dismiss_passed(s)  # already counted: just leave the screen
                 return
+            self._credit_earlier(m, f"results screen for {m.title!r}")
             p.current = m.id
         if p.current is None:
             raise HandoffRequired("MISSION PASSED for an unidentified mission", screen=s.summary())

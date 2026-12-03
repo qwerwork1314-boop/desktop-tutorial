@@ -21,6 +21,9 @@ class HeistProgress:
     heist_id: str
     run_id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
     completed: list[str] = field(default_factory=list)
+    #: subset of ``completed`` credited from screen evidence (a later mission was on offer)
+    #: rather than from a MISSION PASSED screen this agent saw: no payout was recorded
+    inferred: list[str] = field(default_factory=list)
     current: str | None = None
     stage: str = "start"
     launched: bool = False  # lobby "start" was confirmed by the screen for ``current``

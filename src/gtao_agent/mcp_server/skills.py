@@ -359,7 +359,14 @@ class SkillFacade:
         heist = load_heist(heist_id)
         p = load_progress(self.rt.memory, heist_id)
         done = set(p.completed) if p else set()
+        inferred = set(p.inferred) if p else set()
         current = p.current if p else None
+
+        def status(mid: str) -> str:
+            if mid in inferred:
+                return "completed_inferred"  # a later mission was on offer; PASSED not seen
+            return "completed" if mid in done else "current" if mid == current else "pending"
+
         return {
             "heist_id": heist_id,
             "name": heist.name,
@@ -369,7 +376,7 @@ class SkillFacade:
                     "id": m.id,
                     "title": m.title,
                     "kind": m.kind,
-                    "status": "completed" if m.id in done else "current" if m.id == current else "pending",
+                    "status": status(m.id),
                 }
                 for m in heist.missions
             ],

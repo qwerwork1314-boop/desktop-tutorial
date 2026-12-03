@@ -343,6 +343,40 @@ def test_unrecognised_objective_hands_off_then_a_new_run_resumes():
     assert_each_once(rig, ["slush_fund"])
 
 
+def test_mission_finished_by_the_human_while_stopped_is_credited_not_repeated():
+    """After a handoff the player finishes the whole mission (results included) by hand;
+    the resumed run sees the *next* mission's lobby, credits the earlier one as
+    completed (inferred, no payout invented) and never waits for or relaunches it."""
+    b_and_e = next(s for s in cluckin_bell_scripts() if s.id == "breaking_and_entering")
+    rig = make_rig(TWO, scripts=[*_hack_script(), b_and_e])
+    res = rig.run()
+    assert res.outcome is Outcome.FAILED and "minigame" in res.data["handoff"]["action"]
+    w = rig.world
+    with w._lock:  # the player hacks the panel, walks out, and the mission passes
+        assert w.script is not None
+        w.step_idx = len(w.script.steps)
+        w._start_step()
+    rig.clock.advance(w.results_delay_s)
+    rig.world.grab()
+    w.on_key(Key.MENU_ACCEPT)  # the player's own button press on the results screen
+    rig.gov.resume(HANDOFF_PAUSE)
+
+    res = rig.run()
+    assert res.ok, res.detail
+    prog = load_progress(rig.memory, rig.heist.id)
+    assert prog is not None
+    assert prog.completed == TWO and prog.inferred == ["slush_fund"]
+    assert dict(w.launches) == {"slush_fund": 1, "breaking_and_entering": 1}
+    assert w.results_accepted["breaking_and_entering"] == 1
+    assert "heist:mission_inferred_complete" in rig.kinds()
+    # income is recorded only for the PASSED screen the agent actually saw
+    assert income(rig) == [(b_and_e.payout, "cluckin_bell:breaking_and_entering", 1)]
+    assert [a[:2] for a in attempts(rig)] == [
+        ("prep:slush_fund", "success"),
+        ("prep:breaking_and_entering", "success"),
+    ]
+
+
 def test_no_mission_start_hands_off_after_the_await_timeout():
     rig = make_rig(["slush_fund"], call_delay_s=1e9)  # the contact never calls
     res = rig.run(RunnerConfig(await_start_timeout_s=60.0))
