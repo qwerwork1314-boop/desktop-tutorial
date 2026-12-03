@@ -36,6 +36,12 @@ black_stall_s = 240
 afk_warn_s = 720
 pause_on_stall = true
 
+[control]
+# Controller presets, tuned on SYNTHETIC simulators only (see docs/zh-TW/BENCHMARKS.md).
+# Use "conservative" for the first real-game runs; "fast" has a thinner safety margin.
+drive_preset = "balanced"   # fast | balanced | conservative | legacy
+flight_preset = "balanced"  # fast | balanced | conservative
+
 [codex]
 enabled = false
 binary = "codex"

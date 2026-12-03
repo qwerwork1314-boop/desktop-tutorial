@@ -44,6 +44,16 @@ class CodexSettings(BaseModel):
     extra_args: list[str] = Field(default_factory=list)
 
 
+class ControlSettings(BaseModel):
+    """Controller presets (see docs/zh-TW/BENCHMARKS.md for the measured trade-offs).
+
+    ``conservative`` is recommended for the first real-game runs: every preset is tuned
+    on SYNTHETIC simulators only."""
+
+    drive_preset: Literal["fast", "balanced", "conservative", "legacy"] = "balanced"
+    flight_preset: Literal["fast", "balanced", "conservative"] = "balanced"
+
+
 class AgentConfig(BaseModel):
     locale: Literal["en-US", "zh-TW"] = "en-US"
     capture: Literal["sim", "sim_drive", "sim_heli", "sim_fingerprint", "replay", "dxgi", "capture_card"] = (
@@ -62,6 +72,7 @@ class AgentConfig(BaseModel):
     watchdog: WatchdogSettings = Field(default_factory=WatchdogSettings)
     safety: SafetySettings = Field(default_factory=SafetySettings)
     codex: CodexSettings = Field(default_factory=CodexSettings)
+    control: ControlSettings = Field(default_factory=ControlSettings)
 
     @classmethod
     def load(cls, path: Path | None) -> AgentConfig:

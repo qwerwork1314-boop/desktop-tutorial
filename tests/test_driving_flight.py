@@ -16,10 +16,13 @@ def test_drive_demo_route(analog):
     r = rig(lambda c, b: DrivingSim(c.monotonic, b, sc.route), analog=analog)
     res = drive_to_objective(r.ctx, timeout_s=120)
     assert res.ok, res.detail
-    assert r.sim.distance_to_goal < 15
+    assert r.sim.distance_to_goal < 5  # stops at the blip (was < 15 before corner/stop planning)
     assert r.sim.collisions == 0
     assert cross_track(r.sim.path, sc.route) < 8.0
-    assert res.data["seconds"] < 25  # full throttle on straights, slows for bends
+    # full throttle on straights, brakes for the final 90-degree corner.  The legacy
+    # preset (no corner braking) is ~22 s here but crashes in the grip-limited
+    # scenario suite; keyboard runs at 0.8x target speeds (pulse-width throttle).
+    assert res.data["seconds"] < (26 if analog else 29)
     assert not r.backend.down and all(v == 0 for v in r.backend.axes.values())
 
 

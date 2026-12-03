@@ -45,10 +45,19 @@ class FingerprintGame(FrameSource):
         seed: int = 0,
         size: tuple[int, int] = (1920, 1080),
         distort: bool = False,
+        input_latency_s: float = 0.0,
+        drop_presses: set[int] | None = None,
     ) -> None:
         """``distort`` renders clone strips blurred, noisy, brighter and shifted by a
-        pixel, so solver tests do not rely on pixel-identical strips."""
+        pixel, so solver tests do not rely on pixel-identical strips.
+
+        Fault injection: ``input_latency_s`` delays every key's effect (a slow redraw);
+        ``drop_presses`` lists 0-based press indices the game never registers."""
         self._now = now
+        self.input_latency_s = input_latency_s
+        self.drop_presses = drop_presses or set()
+        self._pending: list[tuple[float, Key]] = []
+        self.received = 0  # every press sent, including dropped ones
         self.layout = layout or HudLayout()
         self.size = size
         fl = self.layout.fingerprint
@@ -98,25 +107,40 @@ class FingerprintGame(FrameSource):
 
     def on_key(self, key: Key) -> None:
         with self._lock:
-            if self.solved:
+            index = self.received
+            self.received += 1
+            if index in self.drop_presses:
                 return
-            self.presses += 1
-            if key is Key.MENU_DOWN:
-                self.selected = (self.selected + 1) % self.rows
-            elif key is Key.MENU_UP:
-                self.selected = (self.selected - 1) % self.rows
-            elif key is Key.MENU_RIGHT:
-                self.current[self.selected] = (self.current[self.selected] + 1) % self.variants
-            elif key is Key.MENU_LEFT:
-                self.current[self.selected] = (self.current[self.selected] - 1) % self.variants
-            elif key is Key.MENU_ACCEPT:
-                if self.current == self.correct:
-                    self.solved = True
-                else:
-                    self.failed_submits += 1
+            if self.input_latency_s > 0:
+                self._pending.append((self._now() + self.input_latency_s, key))
+                return
+            self._apply(key)
+
+    def _flush(self) -> None:
+        while self._pending and self._pending[0][0] <= self._now():
+            self._apply(self._pending.pop(0)[1])
+
+    def _apply(self, key: Key) -> None:
+        if self.solved:
+            return
+        self.presses += 1
+        if key is Key.MENU_DOWN:
+            self.selected = (self.selected + 1) % self.rows
+        elif key is Key.MENU_UP:
+            self.selected = (self.selected - 1) % self.rows
+        elif key is Key.MENU_RIGHT:
+            self.current[self.selected] = (self.current[self.selected] + 1) % self.variants
+        elif key is Key.MENU_LEFT:
+            self.current[self.selected] = (self.current[self.selected] - 1) % self.variants
+        elif key is Key.MENU_ACCEPT:
+            if self.current == self.correct:
+                self.solved = True
+            else:
+                self.failed_submits += 1
 
     def grab(self) -> Frame | None:
         with self._lock:
+            self._flush()
             w, h = self.size
             img = np.full((h, w, 3), (40, 30, 20), np.uint8)
             if not self.solved:

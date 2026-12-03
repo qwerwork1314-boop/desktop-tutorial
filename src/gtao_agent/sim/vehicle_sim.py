@@ -64,6 +64,7 @@ class _MinimapSim(FrameSource):
         backend.pre_change.append(self._advance_locked)
         rng = np.random.default_rng(seed)
         self.landmarks = [(float(x), float(y)) for x, y in rng.uniform(-700, 700, (4000, 2))]
+        self._lm = np.asarray(self.landmarks)
         self.x = self.y = 0.0
         self.heading = 0.0  # degrees clockwise from north (+y)
 
@@ -94,12 +95,18 @@ class _MinimapSim(FrameSource):
         r, _, _, scale = self._mm()
         mm = np.zeros((r.h, r.w, 3), np.uint8)
         mm[:] = MAP_BG
-        # landmark texture so the map visibly scrolls/rotates when moving
-        for lx, ly in self.landmarks:
-            sx, sy = self.to_screen(lx, ly)
-            sx, sy = sx - r.x, sy - r.y
-            if -5 < sx < r.w + 5 and -5 < sy < r.h + 5:
-                cv2.circle(mm, (round(sx), round(sy)), max(2, round(2.0 * scale)), GRID, -1)
+        # landmark texture so the map visibly scrolls/rotates when moving; the 1400 m
+        # tile repeats so long flights never leave the textured area
+        _, px, py, _ = self._mm()
+        d = (self._lm - (self.x, self.y) + 700.0) % 1400.0 - 700.0
+        hd = math.radians(self.heading)
+        fwd = d[:, 0] * math.sin(hd) + d[:, 1] * math.cos(hd)
+        right = d[:, 0] * math.cos(hd) - d[:, 1] * math.sin(hd)
+        sx, sy = px - r.x + right * scale, py - r.y - fwd * scale
+        keep = (sx > -5) & (sx < r.w + 5) & (sy > -5) & (sy < r.h + 5)
+        rad = max(2, round(2.0 * scale))
+        for x, y in zip(np.round(sx[keep]).astype(int), np.round(sy[keep]).astype(int), strict=True):
+            cv2.circle(mm, (int(x), int(y)), rad, GRID, -1)
         img[r.y : r.y2, r.x : r.x2] = mm
         return img, r
 
@@ -170,15 +177,27 @@ class DrivingSim(_MinimapSim):
         start_heading: float = 0.0,
         size: tuple[int, int] = (1920, 1080),
         seed: int = 0,
+        grip: float | None = None,
+        start: Vec | None = None,
+        power: float = 7.0,
+        drag: float = 0.35,
+        max_speed: float = 28.0,
     ) -> None:
+        """``grip`` (m/s^2, opt-in) caps lateral acceleration: above the speed a corner
+        allows, the car understeers onto a wider arc, so corners must be braked for.
+        ``None`` keeps the original arcade model (turn radius independent of speed)."""
         super().__init__(now, backend, layout, meters_per_half=60.0, size=size, seed=seed)
         self.route = route
         self.walls = walls or []
-        self.x, self.y = route[0]
+        self.grip = grip
+        self.power, self.drag, self.max_speed = power, drag, max_speed
+        self.x, self.y = start if start is not None else route[0]
         self.heading = start_heading
         self.speed = 0.0
+        self.max_speed_seen = 0.0
         self.collisions = 0
         self.path: list[Vec] = [(self.x, self.y)]
+        self.speed_log: list[tuple[float, float, float]] = []  # (x, y, speed)
 
     def controls(self) -> tuple[float, float, float]:
         b = self.backend
@@ -196,13 +215,19 @@ class DrivingSim(_MinimapSim):
             self.speed -= 12.0 * brake * dt
         elif brake > 0:
             self.speed = max(-5.0, self.speed - 4.0 * brake * dt)  # reverse
-        self.speed += 7.0 * throttle * dt
-        self.speed -= 0.35 * self.speed * dt + (
+        self.speed += self.power * throttle * dt
+        self.speed -= self.drag * self.speed * dt + (
             0.5 * math.copysign(1, self.speed) * dt if abs(self.speed) > 0.1 else 0
         )
-        self.speed = max(-5.0, min(28.0, self.speed))
+        self.speed = max(-5.0, min(self.max_speed, self.speed))
         angle = math.radians(32.0) * max(-1.0, min(1.0, steer))
-        heading = (self.heading + math.degrees(self.speed / 2.8 * math.tan(angle)) * dt) % 360
+        curvature = math.tan(angle) / 2.8
+        if self.grip is not None and abs(self.speed) > 1.0:
+            k_max = self.grip / (self.speed * self.speed)
+            if abs(curvature) > k_max:  # understeer: tyres saturate, arc widens, speed scrubs
+                curvature = math.copysign(k_max, curvature)
+                self.speed -= math.copysign(1.5 * dt, self.speed)
+        heading = (self.heading + math.degrees(self.speed * curvature) * dt) % 360
         h = math.radians(heading)
         nx, ny = self.x + self.speed * math.sin(h) * dt, self.y + self.speed * math.cos(h) * dt
         if any(math.hypot(nx - w.x, ny - w.y) < w.r for w in self.walls):
@@ -211,8 +236,10 @@ class DrivingSim(_MinimapSim):
             self.speed = 0.0
             return
         self.x, self.y, self.heading = nx, ny, heading
+        self.max_speed_seen = max(self.max_speed_seen, self.speed)
         if not self.path or math.hypot(self.x - self.path[-1][0], self.y - self.path[-1][1]) > 1.0:
             self.path.append((self.x, self.y))
+            self.speed_log.append((self.x, self.y, self.speed))
 
     @property
     def distance_to_goal(self) -> float:
@@ -267,7 +294,9 @@ class HeliSim(_MinimapSim):
         wind: Vec = (0.0, 0.0),
         size: tuple[int, int] = (1920, 1080),
         seed: int = 0,
+        gust: float = 0.0,
     ) -> None:
+        """``gust`` (m/s, opt-in) adds a slowly rotating wind component on top of ``wind``."""
         super().__init__(now, backend, layout, meters_per_half=200.0, size=size, seed=seed)
         self.target = target
         self.x, self.y = start
@@ -275,6 +304,8 @@ class HeliSim(_MinimapSim):
         self.alt = 0.0
         self.vf = self.vr = 0.0  # body-frame velocities (m/s)
         self.wind = wind
+        self.gust = gust
+        self._t = 0.0
         self.trace: list[tuple[float, float, float]] = []
 
     def controls(self) -> dict[str, float]:
@@ -305,7 +336,11 @@ class HeliSim(_MinimapSim):
         else:
             self.vf = self.vr = 0.0
         h = math.radians(self.heading)
+        self._t += dt
         wx, wy = self.wind if airborne else (0.0, 0.0)
+        if airborne and self.gust:
+            wx += self.gust * math.sin(0.21 * self._t)
+            wy += self.gust * math.cos(0.13 * self._t + 1.0)
         self.x += (self.vf * math.sin(h) + self.vr * math.cos(h) + wx) * dt
         self.y += (self.vf * math.cos(h) - self.vr * math.sin(h) + wy) * dt
         self.trace.append((self.x, self.y, self.alt))

@@ -5,13 +5,17 @@ Phases: TAKEOFF -> CRUISE (yaw onto the blip bearing, hold altitude, pitch forwa
 over the blip, lower collective) -> LANDED.
 
 Inputs: minimap objective blip (bearing/distance) and the aircraft altimeter on the
-minimap edge.  Landing-zone *safety* detection (slopes, water, buildings) is NOT
+minimap edge.  Near the blip the player arrow covers it (first partly, which biases the
+centroid outward, then completely); from then on the blip's offset is dead-reckoned
+from the radar's own scroll (``MapFlow.shift``) and the position hold works on that
+estimate, so the final metres of the landing are not flown blind.  Landing-zone *safety* detection (slopes, water, buildings) is NOT
 implemented; the controller descends vertically onto the blip position.
 """
 
 from __future__ import annotations
 
 import math
+from collections import deque
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
@@ -19,7 +23,7 @@ from typing import Any
 from gtao_agent.actuation.control import HELI_MAP, Channel, ControlOutput
 from gtao_agent.controllers.pid import PID, clamp
 from gtao_agent.macros.base import MacroContext, MacroError, MacroResult, Outcome, run_macro
-from gtao_agent.perception.minimap import Blip, find_objective_blip, read_altimeter
+from gtao_agent.perception.minimap import Blip, MapFlow, find_objective_blip, read_altimeter
 from gtao_agent.status import Verification
 
 
@@ -47,19 +51,54 @@ class FlightConfig:
     hover_speed: float = 0.012  # |d distance / dt| (half-sizes/s) below this counts as hovering
     descend_collective: float = -0.9
     flare_alt: float = 0.06  # slow the descent below this altimeter fraction
-    position_kp: float = 3.0
+    position_kp: float = 7.0
     position_ki: float = 0.8
-    position_kd: float = 2.0
+    position_kd: float = 3.5
     landed_alt: float = 0.006
     landed_frames: int = 8
     lost_blip_s: float = 5.0
     lost_alt_s: float = 2.0
+    #: inside this distance the approach switches from "brake + cancel drift" to the full
+    #: PID position hold (its integrals cancel steady wind)
+    yaw_hold_dist: float = 0.15
+    hover_frames: int = 8  # frames inside hover_dist (and slower than hover_speed) before descending
+    hold_limit: float = 0.6  # max pitch/roll used by the position hold
+    hold_i_zone: float = 0.08  # the hold integrates (wind) only this close to the blip
+    descend_dist: float = 1.5  # descent rate tapers to zero at this many hover_dists off the blip
+    lateral_kp: float = 3.0  # roll per half-size of sideways offset while still approaching
+    lateral_kd: float = 2.0
+    #: a blip whose visible area is below this fraction of its unobstructed area is
+    #: partly under the player arrow: its position is not trusted
+    occluded_area_frac: float = 0.93
+
+    @classmethod
+    def fast(cls) -> FlightConfig:
+        return cls(descend_collective=-1.0, approach_dist=0.40, hover_frames=6)
+
+    @classmethod
+    def balanced(cls) -> FlightConfig:
+        return cls()
+
+    @classmethod
+    def conservative(cls) -> FlightConfig:
+        """Slower cruise and descent, longer settle over the blip: first real-game runs."""
+        return cls(
+            cruise_pitch=0.8, descend_collective=-0.6, flare_alt=0.09, hover_frames=15, approach_dist=0.55
+        )
+
+    @classmethod
+    def preset(cls, name: str) -> FlightConfig:
+        presets = {"fast": cls.fast, "balanced": cls.balanced, "conservative": cls.conservative}
+        if name not in presets:
+            raise ValueError(f"unknown flight preset {name!r} (choose from {sorted(presets)})")
+        return presets[name]()
 
 
 @dataclass
 class FlightTelemetry:
     phases: list[tuple[float, str]] = field(default_factory=list)
     frames: int = 0
+    dead_reckoned: int = 0  # frames where the blip offset came from the radar scroll
 
 
 def fly_to_objective(
@@ -79,8 +118,39 @@ def fly_to_objective(
         last_blip_t = last_alt_t = start
         prev_dist: float | None = None
         landed_count = 0
-        hold_fwd = PID(cfg.position_kp, cfg.position_ki, cfg.position_kd, -0.6, 0.6, i_limit=0.4)
-        hold_right = PID(cfg.position_kp, cfg.position_ki, cfg.position_kd, -0.6, 0.6, i_limit=0.4)
+        hover_count = 0
+        lim = cfg.hold_limit
+        gains = (cfg.position_kp, cfg.position_ki, cfg.position_kd, -lim, lim)
+        hold_fwd = PID(*gains, i_limit=0.4, i_zone=cfg.hold_i_zone)
+        hold_right = PID(*gains, i_limit=0.4, i_zone=cfg.hold_i_zone)
+        side = PID(cfg.lateral_kp, 0.0, cfg.lateral_kd, -lim, lim)
+        history: deque[tuple[float, tuple[float, float]]] = deque()
+        flow = MapFlow()
+        full_area = 0.0  # unobstructed blip area, learnt while the blip is well clear of the arrow
+        #: estimated blip offset from the arrow, (right, down) in radar half-sizes
+        est: tuple[float, float] | None = None
+        last_shift = (0.0, 0.0)
+        flow_lost = 0  # consecutive frames without a radar-scroll measurement
+        tel.dead_reckoned = 0
+
+        def hold(cmd: dict[Channel, float]) -> None:
+            """Body-axis position hold over the (estimated) blip: forward = pitch, right = roll."""
+            if est is None:
+                return
+            cmd[Channel.PITCH] = hold_fwd.step(-est[1], dt)
+            cmd[Channel.ROLL] = hold_right.step(est[0], dt)
+
+        def drift_speed(now: float) -> float:
+            """|d est / dt| over the last ~0.5 s (pixel quantisation averages out)."""
+            if est is None:
+                return math.inf
+            history.append((now, est))
+            while len(history) > 2 and now - history[0][0] > 0.5:
+                history.popleft()
+            (t0, e0) = history[0]
+            span = now - t0
+            return math.inf if span < 0.3 else math.hypot(est[0] - e0[0], est[1] - e0[1]) / span
+
         try:
             while True:
                 ctx.check_cancel()
@@ -102,9 +172,41 @@ def fly_to_objective(
                     ctx.clock.sleep(dt)
                     continue
                 last_alt_t = now
-                if blip is None and prev_dist is not None and prev_dist < 2 * cfg.hover_dist:
-                    # directly overhead: the player arrow is drawn on top of the blip
-                    blip = Blip(0.0, 0.0, False, (0, 0))
+                flow.update(img, layout, now)
+                flow_lost = 0 if flow.shift is not None else flow_lost + 1
+                # without radar scroll (featureless radar, e.g. over water) a partly
+                # covered blip, biased by a few metres, beats a stale estimate
+                trusted = (
+                    blip is not None
+                    and not blip.clamped
+                    and (
+                        full_area == 0.0 or blip.area >= cfg.occluded_area_frac * full_area or flow_lost >= 3
+                    )
+                )
+                if blip is not None and not blip.clamped and blip.distance_norm > 0.25:
+                    full_area = max(full_area, blip.area)
+                if trusted and blip is not None:
+                    b = math.radians(blip.bearing_deg)
+                    est = (blip.distance_norm * math.sin(b), -blip.distance_norm * math.cos(b))
+                elif est is not None and phase in (Phase.APPROACH, Phase.DESCEND):
+                    # blip (partly) under the arrow: carry the last good offset along
+                    # with the radar scroll (the previous frame's scroll if this frame's
+                    # correlation is weak).  No yaw while doing this: a rotating radar
+                    # would invalidate the estimate.
+                    if flow_lost < 3:
+                        shift = flow.shift if flow.shift is not None else last_shift
+                        est = (est[0] + shift[0], est[1] + shift[1])
+                        tel.dead_reckoned += 1
+                    elif blip is None and math.hypot(*est) < 2 * cfg.hover_dist:
+                        # no radar scroll at all and the blip vanished right next to the
+                        # arrow: it is under it (the original, less precise assumption)
+                        est = (0.0, 0.0)
+                    d = math.hypot(*est)
+                    blip = Blip(
+                        (math.degrees(math.atan2(est[0], -est[1])) + 180) % 360 - 180, d, False, (0, 0)
+                    )
+                if flow.shift is not None:
+                    last_shift = flow.shift
                 if blip is None:
                     if now - last_blip_t > cfg.lost_blip_s:
                         raise MacroError(Outcome.FAILED, "objective blip not visible on the minimap")
@@ -124,7 +226,7 @@ def fly_to_objective(
                         cmd[Channel.YAW] = clamp(cfg.yaw_kp * blip.bearing_deg, -1, 1)
                     if alt >= cfg.cruise_alt * cfg.cruise_entry_alt:
                         new_phase = Phase.CRUISE
-                elif phase in (Phase.CRUISE, Phase.APPROACH) and blip is not None:
+                elif phase is Phase.CRUISE and blip is not None:
                     bearing = blip.bearing_deg
                     cmd[Channel.COLLECTIVE] = hold_alt
                     cmd[Channel.YAW] = clamp(cfg.yaw_kp * bearing, -1, 1)
@@ -140,18 +242,35 @@ def fly_to_objective(
                         cmd[Channel.PITCH] = (
                             clamp(cfg.approach_kp * dist + cfg.approach_kd * ddist, -1, 1) * align
                         )
-                        if dist < cfg.hover_dist and abs(ddist) < cfg.hover_speed:
-                            if not land:
-                                out.neutral()
-                                return _done(ctx, tel, start, "hovering over objective", dist)
-                            new_phase = Phase.DESCEND
+                elif phase is Phase.APPROACH and blip is not None:
+                    cmd[Channel.COLLECTIVE] = hold_alt
+                    # no yaw from here on: a rotating radar would invalidate the
+                    # dead-reckoned offset, and a helicopter can translate sideways
+                    if dist is not None and dist > cfg.yaw_hold_dist and est is not None:
+                        # still closing in: brake on distance + closing rate (forward)
+                        # and cancel sideways drift (crosswind) with roll
+                        fwd = -est[1]
+                        cmd[Channel.PITCH] = clamp(cfg.approach_kp * fwd + cfg.approach_kd * ddist, -1, 1)
+                        cmd[Channel.ROLL] = side.step(est[0], dt)
+                    else:
+                        hold(cmd)
+                    slow = drift_speed(now) < cfg.hover_speed
+                    near = dist is not None and dist < cfg.hover_dist
+                    hover_count = hover_count + 1 if near and slow else 0
+                    if hover_count >= cfg.hover_frames:
+                        if not land:
+                            out.neutral()
+                            return _done(ctx, tel, start, "hovering over objective", dist)
+                        new_phase = Phase.DESCEND
                 elif phase is Phase.DESCEND:
-                    cmd[Channel.COLLECTIVE] = cfg.descend_collective if alt > cfg.flare_alt else -0.4
-                    if blip is not None and dist is not None:
-                        # PID position hold in body axes; the integral cancels steady wind drift
-                        b = math.radians(blip.bearing_deg)
-                        cmd[Channel.PITCH] = hold_fwd.step(dist * math.cos(b), dt)
-                        cmd[Channel.ROLL] = hold_right.step(dist * math.sin(b), dt)
+                    if alt > cfg.flare_alt:
+                        # descend only while over the blip: blown off target, stop
+                        # sinking and let the hold bring it back first
+                        off = 0.0 if dist is None else dist / (cfg.descend_dist * cfg.hover_dist)
+                        cmd[Channel.COLLECTIVE] = cfg.descend_collective * clamp(1.0 - off, 0.0, 1.0)
+                    else:
+                        cmd[Channel.COLLECTIVE] = -0.4
+                    hold(cmd)  # integrals carry over from the approach
                     if alt <= cfg.landed_alt:
                         landed_count += 1
                         if landed_count >= cfg.landed_frames:
@@ -179,6 +298,7 @@ def _done(
     data: dict[str, Any] = {
         "seconds": round(ctx.clock.monotonic() - start, 1),
         "frames": tel.frames,
+        "dead_reckoned_frames": tel.dead_reckoned,
         "phases": tel.phases,
         "final_blip_distance_norm": None if final_dist is None else round(final_dist, 3),
     }

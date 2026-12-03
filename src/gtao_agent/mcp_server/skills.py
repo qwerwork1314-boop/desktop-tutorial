@@ -185,15 +185,19 @@ class SkillFacade:
                 t0,
             )
         if transport == "drive":
-            from gtao_agent.controllers.driving import drive_to_objective
+            from gtao_agent.controllers.driving import DriveConfig, drive_to_objective
 
+            dcfg = DriveConfig.preset(self.rt.cfg.control.drive_preset)
             res = self.rt.run_skill(
-                "navigate:drive", lambda ctx: drive_to_objective(ctx, timeout_s=timeout_sec)
+                "navigate:drive", lambda ctx: drive_to_objective(ctx, timeout_s=timeout_sec, cfg=dcfg)
             )
         elif transport == "heli":
-            from gtao_agent.controllers.flight import fly_to_objective
+            from gtao_agent.controllers.flight import FlightConfig, fly_to_objective
 
-            res = self.rt.run_skill("navigate:heli", lambda ctx: fly_to_objective(ctx, timeout_s=timeout_sec))
+            fcfg = FlightConfig.preset(self.rt.cfg.control.flight_preset)
+            res = self.rt.run_skill(
+                "navigate:heli", lambda ctx: fly_to_objective(ctx, timeout_s=timeout_sec, cfg=fcfg)
+            )
         else:
             return self._record(
                 "navigate_to_objective",
