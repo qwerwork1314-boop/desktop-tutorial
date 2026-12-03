@@ -18,7 +18,7 @@ import cv2
 import numpy as np
 
 from gtao_agent.actuation.types import Key
-from gtao_agent.capture.base import ImageBGR
+from gtao_agent.capture.base import Frame, ImageBGR
 from gtao_agent.macros.base import MacroContext, MacroError, MacroResult, Outcome, run_macro
 from gtao_agent.perception.layout import FingerprintLayout, PixelRect
 from gtao_agent.perception.ocr import crop
@@ -93,29 +93,54 @@ def solve_cayo_fingerprint(
         t, c = rects(img)
         return strip_similarity(crop(img, _band(c, row, fl.rows)), crop(img, _band(t, row, fl.rows)))
 
+    def selected(f: Frame) -> int | None:
+        scr = read_screen(f.image, fl)
+        if not scr.visible:
+            raise MacroError(Outcome.FAILED, "fingerprint screen disappeared")
+        return scr.selected_row
+
     def goto_row(row: int) -> None:
         for _ in range(fl.rows * cfg.nav_retries):
             ctx.check_cancel()
-            scr = read_screen(frame_img(), fl)
-            if not scr.visible:
-                raise MacroError(Outcome.FAILED, "fingerprint screen disappeared")
-            if scr.selected_row == row:
+            current = selected(ctx.fresh_frame())
+            if current == row:
                 return
-            if scr.selected_row is None:
+            if current is None:
                 raise MacroError(Outcome.FAILED, "cannot see which strip is selected")
-            h, w = ctx.frame_size()[1], ctx.frame_size()[0]
-            ctx.tap_and_watch(
-                Key.MENU_DOWN if row > scr.selected_row else Key.MENU_UP,
-                fl.selector.to_px(w, h),
+            nxt = (current + (1 if row > current else -1)) % fl.rows
+
+            def arrived(f: Frame, nxt: int = nxt) -> bool | None:
+                return True if selected(f) == nxt else None
+
+            def stayed(f: Frame, cur: int = current) -> bool:
+                return selected(f) == cur
+
+            ctx.press_until(
+                Key.MENU_DOWN if row > current else Key.MENU_UP,
+                arrived,
+                unchanged=stayed,
                 timeout_s=cfg.change_timeout_s,
+                what=f"select strip {nxt}",
             )
         raise MacroError(Outcome.FAILED, f"could not select strip {row}")
 
     def cycle(row: int) -> None:
+        """Show the next candidate: the strip must redraw (a lost press is re-sent, so
+        the press count used to return to the best candidate stays exact)."""
         w, h = ctx.frame_size()
         band = _band(fl.clone.to_px(w, h), row, fl.rows)
-        if not ctx.tap_and_watch(Key.MENU_RIGHT, band, timeout_s=cfg.change_timeout_s):
-            ctx.log(f"strip {row}: no visible change after Right")
+        before = crop(ctx.fresh_frame().image, band).copy()
+
+        def redrawn(f: Frame) -> bool | None:
+            return True if strip_similarity(crop(f.image, band), before) < 0.98 else None
+
+        ctx.press_until(
+            Key.MENU_RIGHT,
+            redrawn,
+            unchanged=lambda f: not redrawn(f),
+            timeout_s=cfg.change_timeout_s,
+            what=f"cycle strip {row}",
+        )
 
     def body() -> MacroResult:
         start = ctx.clock.monotonic()

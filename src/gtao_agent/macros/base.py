@@ -65,6 +65,17 @@ class MacroError(Exception):
         self.detail = detail
 
 
+class UnexpectedState(MacroError):
+    """A press produced neither the expected state nor left the screen unchanged.
+
+    Callers that can re-plan from the current screen (menu navigation) catch this;
+    everyone else lets it end the macro.  It is never retried blindly.
+    """
+
+    def __init__(self, detail: str) -> None:
+        super().__init__(Outcome.FAILED, detail)
+
+
 @dataclass
 class MacroContext:
     actuator: GuardedActuator
@@ -84,6 +95,17 @@ class MacroContext:
     def check_cancel(self) -> None:
         if self.cancel.is_set():
             raise MacroError(Outcome.CANCELLED, "cancelled")
+
+    def require_permit(self) -> None:
+        """Cancel check + safety check for loops that may wait a long time without pressing.
+
+        Pressing would raise ``ActuationBlocked`` anyway; this makes passive waits
+        (loading screens, cutscenes) also stop promptly on pause / E-Stop / focus loss.
+        """
+        self.check_cancel()
+        permit = self.actuator.permit()
+        if not permit.allowed:
+            raise ActuationBlocked(permit.reason)
 
     def fresh_frame(self, timeout_s: float = 2.0) -> Frame:
         deadline = self.clock.monotonic() + timeout_s
@@ -106,9 +128,9 @@ class MacroContext:
     ) -> bool:
         """Tap ``key`` and return as soon as the pixels in ``rect`` change.
 
-        Replaces fixed post-press delays: the macro proceeds the moment the game has
-        visibly reacted (typically 1-2 frames) and only waits the full ``timeout_s``
-        when nothing changes.  Returns False on timeout (caller decides to retry).
+        Any pixel change counts, including unrelated animation behind a translucent
+        menu, so this is only a latency hint.  Workflow progress must use
+        :meth:`press_until`, which waits for the *expected* state.
         """
         before = _signature(self.fresh_frame().image, rect)
         self.actuator.tap(key, hold_s=hold_s, settle_s=0.0)
@@ -120,6 +142,59 @@ class MacroContext:
             if self.clock.monotonic() >= deadline:
                 return False
             self.clock.sleep(self.poll_s)
+
+    def poll(self, probe: Callable[[Frame], T | None], duration_s: float) -> tuple[T | None, Frame]:
+        """Poll fresh frames for up to ``duration_s``; return (value or None, last frame)."""
+        deadline = self.clock.monotonic() + duration_s
+        while True:
+            frame = self.fresh_frame()
+            value = probe(frame)
+            if value is not None or self.clock.monotonic() >= deadline:
+                return value, frame
+            self.clock.sleep(self.poll_s)
+
+    def press_until(
+        self,
+        key: Key,
+        expect: Callable[[Frame], T | None],
+        *,
+        unchanged: Callable[[Frame], bool] | None = None,
+        timeout_s: float = 0.6,
+        recheck_s: float = 0.4,
+        retries: int = 2,
+        hold_s: float = 0.04,
+        what: str = "",
+    ) -> T:
+        """Press ``key`` and wait for the *expected* state (``expect`` returns non-None).
+
+        On timeout the screen is re-checked for ``recheck_s`` more before anything
+        else happens, so a slow game response is accepted instead of answered with a
+        second press.  The key is pressed again only when ``unchanged`` confirms the
+        screen still shows the pre-press state (the press was lost), at most
+        ``retries`` times.  Any other state raises :class:`UnexpectedState`.  Without
+        an ``unchanged`` predicate the press is treated as non-idempotent and is never
+        repeated.
+        """
+        label = what or key.value
+        presses = 0
+        while True:
+            self.check_cancel()
+            self.actuator.tap(key, hold_s=hold_s, settle_s=0.0)
+            presses += 1
+            value, frame = self.poll(expect, timeout_s)
+            if value is not None:
+                return value
+            value, frame = self.poll(expect, recheck_s)
+            if value is not None:
+                self.log(f"{label}: late response accepted (no second press)")
+                return value
+            if unchanged is None:
+                raise MacroError(Outcome.TIMEOUT, f"{label}: expected state not reached; press not repeated")
+            if not unchanged(frame):
+                raise UnexpectedState(f"{label}: screen changed to an unexpected state")
+            if presses > retries:
+                raise MacroError(Outcome.TIMEOUT, f"{label}: no response after {presses} presses")
+            self.log(f"{label}: press was not registered; pressing again ({presses}/{retries})")
 
     def wait_until(self, probe: Callable[[Frame], T | None], timeout_s: float, what: str) -> T:
         """Poll fresh frames until ``probe`` returns a non-None value."""

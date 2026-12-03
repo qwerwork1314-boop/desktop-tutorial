@@ -29,6 +29,8 @@ from gtao_agent.perception.ocr import NullOcr, OcrBackend, TesseractOcr, make_de
 from gtao_agent.perception.watchdog import SessionWatchdog, WatchdogConfig, WatchdogEvent
 from gtao_agent.safety.governor import PAUSE_USER, SafetyGovernor
 
+PAUSE_SHUTDOWN = "shutdown"
+
 log = logging.getLogger(__name__)
 
 
@@ -227,13 +229,26 @@ class AgentRuntime:
         self._thread = threading.Thread(target=loop, name="system1-tick", daemon=True)
         self._thread.start()
 
-    def stop(self) -> None:
+    def stop(self, skill_timeout_s: float = 5.0) -> bool:
+        """Shut down: block all actuation first, cancel the skill, wait for it, release.
+
+        Blocking before cancelling closes the race where a skill thread presses a key
+        between ``release_all`` and noticing the cancel flag.  Returns False if the
+        skill did not finish within ``skill_timeout_s`` (inputs are released anyway).
+        """
+        self.governor.pause(PAUSE_SHUTDOWN)
         self._stop.set()
         self.cancel_skill()
+        finished = self._skill_lock.acquire(timeout=skill_timeout_s)
+        if finished:
+            self._skill_lock.release()
+        else:
+            log.error("skill did not stop within %.1fs; inputs released anyway", skill_timeout_s)
         if self._thread:
             self._thread.join(timeout=2)
         self.actuator.release_all()
         self.frames.close()
+        return finished
 
 
 def build_runtime(cfg: AgentConfig, clock: Clock | None = None) -> AgentRuntime:

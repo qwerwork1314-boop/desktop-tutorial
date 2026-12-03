@@ -13,6 +13,7 @@ from gtao_agent.core.blackboard import NetworkHealth, SessionType
 from gtao_agent.macros.base import MacroContext, MacroError, MacroResult, Outcome, run_macro
 from gtao_agent.macros.menu_nav import MenuNavigator, load_menu_paths
 from gtao_agent.perception import detectors as det
+from gtao_agent.perception.layout import PixelRect
 from gtao_agent.perception.menu import fuzzy_index, normalize_label
 from gtao_agent.status import Verification
 
@@ -53,22 +54,54 @@ def ensure_invite_only_session(
         if ctx.perception.ocr is None or ctx.perception.ocr.name == "null":
             raise MacroError(Outcome.FAILED, "session switching needs an OCR backend")
 
-        ctx.actuator.tap(Key.PAUSE, settle_s=0.0)
-        ctx.wait_until(
-            lambda f: det.selected_tab_rect(f.image, ctx.perception.layout), 5.0, "pause menu tabs"
+        layout = ctx.perception.layout
+
+        def tab_rect(f: Frame) -> PixelRect | None:
+            return det.selected_tab_rect(f.image, layout)
+
+        ctx.press_until(
+            Key.PAUSE,
+            tab_rect,
+            unchanged=lambda f: tab_rect(f) is None and ctx.perception.analyze(f).hud_visible,
+            timeout_s=1.0,
+            recheck_s=4.0,
+            retries=1,
+            what="open pause menu",
         )
         target = cfg["online_tab"]
         for _ in range(12):
-            label = _selected_tab_label(ctx, ctx.fresh_frame()) or ""
+            f = ctx.fresh_frame()
+            label = _selected_tab_label(ctx, f) or ""
             if fuzzy_index([label], target) == 0:
                 break
-            ctx.tap_and_watch(
-                Key.TAB_RIGHT, det.region_px(ctx.fresh_frame().image, ctx.perception.layout.pause_tabs)
+            before = tab_rect(f)
+
+            def tab_moved(fr: Frame, before: PixelRect | None = before) -> PixelRect | None:
+                r = tab_rect(fr)
+                return r if r is not None and r != before else None
+
+            def tab_stayed(fr: Frame, before: PixelRect | None = before) -> bool:
+                return tab_rect(fr) == before
+
+            ctx.press_until(
+                Key.TAB_RIGHT,
+                tab_moved,
+                unchanged=tab_stayed,
+                what="pause tab right",
             )
         else:
             raise MacroError(Outcome.FAILED, f"pause tab {target!r} not found")
         ctx.log(f"on tab {target!r}")
-        ctx.actuator.tap(Key.MENU_ACCEPT, settle_s=0.0)
+
+        def list_focused(f: Frame) -> bool | None:
+            return True if ctx.perception.read_menu(f, pause_menu=True, read_rows=False).open else None
+
+        ctx.press_until(
+            Key.MENU_ACCEPT,
+            list_focused,
+            unchanged=lambda f: tab_rect(f) is not None and not list_focused(f),
+            what=f"enter {target!r} tab",
+        )
 
         nav = MenuNavigator(ctx, open_key=Key.PAUSE, root_title=target, pause_menu=True)
         path: list[str] = list(cfg["invite_only_path"])
@@ -81,7 +114,19 @@ def ensure_invite_only_session(
             ctx.actuator.tap(Key.MENU_BACK)
             raise MacroError(Outcome.FAILED, f"unexpected alert text {text!r}; backed out")
         ctx.log(f"confirm alert {text!r}")
-        ctx.actuator.tap(Key.MENU_ACCEPT)
+
+        def alert_gone(f: Frame) -> bool | None:
+            return None if _alert_text(ctx, f) else True
+
+        ctx.press_until(
+            Key.MENU_ACCEPT,
+            alert_gone,
+            unchanged=lambda f: _alert_text(ctx, f) is not None,
+            timeout_s=1.0,
+            recheck_s=1.0,
+            retries=1,
+            what="confirm new session",
+        )
         ctx.blackboard.update("session", type=SessionType.LOADING, network=NetworkHealth.SPINNER)
 
         start = ctx.clock.monotonic()
@@ -90,9 +135,19 @@ def ensure_invite_only_session(
             o = ctx.perception.analyze(f)
             return True if o.hud_visible and not o.black_screen else None
 
-        # give the transition a moment to blank the screen before checking for HUD
-        ctx.clock.sleep(2.0)
-        ctx.wait_until(loaded, timeout_s, "session load to finish")
+        # the transition must blank the screen first, otherwise the old session's HUD
+        # would be mistaken for the new one
+        ctx.wait_until(
+            lambda f: True if ctx.perception.analyze(f).black_screen else None, 10.0, "session transition"
+        )
+        deadline = ctx.clock.monotonic() + timeout_s
+        while True:
+            ctx.require_permit()
+            value, _ = ctx.poll(loaded, 1.0)
+            if value:
+                break
+            if ctx.clock.monotonic() >= deadline:
+                raise MacroError(Outcome.TIMEOUT, "timed out waiting for session load to finish")
         ctx.blackboard.update("session", type=SessionType.INVITE_ONLY, network=NetworkHealth.OK, players=1)
         return MacroResult(
             Outcome.OK,

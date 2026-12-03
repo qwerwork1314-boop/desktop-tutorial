@@ -142,7 +142,7 @@ def _draw_menu(img: ImageBGR, m: SyntheticMenu, L: MenuLayout, regions: list[Tex
     _text(img, m.title, (x + 8, ty + int(th * 0.72)), scale, WHITE, False)
     (cw, _), _ = cv2.getTextSize(counter, FONT, scale, 1)
     _text(img, counter, (x + mw - cw - 8, ty + int(th * 0.72)), scale, WHITE, False)
-    regions.append(TextRegion(PixelRect(x, ty, mw, th), m.title))
+    regions.append(TextRegion(PixelRect(x, ty, mw, th), f"{m.title} {counter}"))
     rh = L.row_h * h
     for vis_i, (abs_i, label) in enumerate(m.visible()):
         ry = round(L.rows_top * h + vis_i * rh)

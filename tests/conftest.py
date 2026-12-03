@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 
 import pytest
 
@@ -30,11 +31,11 @@ class SimEnv:
     ctx: MacroContext
 
 
-def make_env(ocr: str = "oracle") -> SimEnv:
+def make_env(ocr: str = "oracle", **game_kw: Any) -> SimEnv:
     clock = FakeClock()
     bb = Blackboard(clock.monotonic)
     gov = SafetyGovernor(clock, bb)
-    game = SimulatedGame(clock.monotonic)
+    game = SimulatedGame(clock.monotonic, **game_kw)
     backend = DryRunActuator(clock.monotonic, game.on_key)
     act = GuardedActuator(backend, gov, clock)
     engine_ocr: OcrBackend | None = (

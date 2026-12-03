@@ -12,7 +12,7 @@ from abc import ABC, abstractmethod
 
 from gtao_agent.actuation.types import Axis, Key
 from gtao_agent.core.clock import Clock
-from gtao_agent.safety.governor import SafetyGovernor
+from gtao_agent.safety.governor import Permit, SafetyGovernor
 from gtao_agent.status import Verification
 
 
@@ -70,6 +70,10 @@ class GuardedActuator:
         permit = self._gov.permit()
         if not permit.allowed:
             raise ActuationBlocked(permit.reason)
+
+    def permit(self) -> Permit:
+        """Current safety permit (read-only; used by passive waits)."""
+        return self._gov.permit()
 
     def _mark(self) -> None:
         self.last_injection_time = self._clock.monotonic()

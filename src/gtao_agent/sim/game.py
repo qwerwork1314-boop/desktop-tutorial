@@ -9,11 +9,12 @@ a loading screen, and health/armor/snack effects.  It is NOT a model of GTA Onli
 from __future__ import annotations
 
 import threading
+from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from gtao_agent.actuation.types import Key
-from gtao_agent.capture.base import Frame, FrameSource
+from gtao_agent.capture.base import Frame, FrameSource, ImageBGR
 from gtao_agent.perception.layout import HudLayout
 from gtao_agent.sim.synthetic import SyntheticHud, SyntheticMenu, SyntheticPause, TextRegion, render
 from gtao_agent.status import Verification
@@ -66,6 +67,17 @@ class SimState:
 
 
 class SimulatedGame(FrameSource):
+    """Scripted stand-in for the game's menus.
+
+    Fault injection (all off by default) lets tests reproduce real-world timing:
+
+    * ``input_latency_s`` / ``accept_latency_s``: presses take effect later (in order);
+    * ``drop_presses``: 0-based press indices the game never registers;
+    * ``animate``: the 3-D scene behind the translucent menu moves every frame;
+    * ``stall_windows``: (start, end) times during which capture keeps returning the
+      previous frame (same ``frame_id``), like a frozen capture pipeline.
+    """
+
     name = "simulated_game"
     verification = Verification.SYNTHETIC_VERIFIED
 
@@ -75,22 +87,59 @@ class SimulatedGame(FrameSource):
         layout: HudLayout | None = None,
         size: tuple[int, int] = (1920, 1080),
         load_time_s: float = 45.0,
+        input_latency_s: float = 0.0,
+        accept_latency_s: float | None = None,
+        drop_presses: set[int] | None = None,
+        animate: bool = False,
+        stall_windows: list[tuple[float, float]] | None = None,
     ) -> None:
         self._now = now
         self.layout = layout or HudLayout()
         self.size = size
         self.load_time_s = load_time_s
+        self.input_latency_s = input_latency_s
+        self.accept_latency_s = accept_latency_s
+        self.drop_presses = set(drop_presses or ())
+        self.animate = animate
+        self.stall_windows = list(stall_windows or [])
         self.s = SimState()
         self._lock = threading.Lock()
         self._frame_id = 0
+        self._last_frame: Frame | None = None
         self.last_regions: list[TextRegion] = []
+        self._recent: deque[tuple[ImageBGR, list[TextRegion]]] = deque(maxlen=8)
         self.key_log: list[Key] = []
+        self.applied: list[Key] = []
+        self.dropped: list[tuple[int, Key]] = []
+        self._pending: deque[tuple[float, Key]] = deque()
 
     # -- input -------------------------------------------------------------------------
     def on_key(self, key: Key) -> None:
         with self._lock:
+            idx = len(self.key_log)
             self.key_log.append(key)
-            self._handle(key)
+            if idx in self.drop_presses:
+                self.dropped.append((idx, key))
+                return
+            latency = self.input_latency_s
+            if key is Key.MENU_ACCEPT and self.accept_latency_s is not None:
+                latency = self.accept_latency_s
+            if latency <= 0 and not self._pending:
+                self._apply(key)
+                return
+            at = self._now() + latency
+            if self._pending:
+                at = max(at, self._pending[-1][0])  # the game processes inputs in order
+            self._pending.append((at, key))
+
+    def _apply(self, key: Key) -> None:
+        self.applied.append(key)
+        self._handle(key)
+
+    def _flush_pending(self) -> None:
+        now = self._now()
+        while self._pending and self._pending[0][0] <= now:
+            self._apply(self._pending.popleft()[1])
 
     def _page(self) -> tuple[str, int, int]:
         return self.s.stack[-1]
@@ -210,10 +259,12 @@ class SimulatedGame(FrameSource):
 
     def snapshot_hud(self) -> SyntheticHud:
         s = self.s
+        self._flush_pending()
         if s.mode == "loading" and self._now() >= s.loading_until:
             s.mode = "freemode"
             s.session = "invite_only"
-        hud = SyntheticHud(health=s.health, armor=s.armor, wanted=s.wanted, objective=s.objective, seed=7)
+        seed = 7 + (self._frame_id % 6 if self.animate else 0)
+        hud = SyntheticHud(health=s.health, armor=s.armor, wanted=s.wanted, objective=s.objective, seed=seed)
         if s.mode == "interaction":
             hud.menu = self._menu_for_render(pause=False)
         elif s.mode == "pause":
@@ -228,8 +279,21 @@ class SimulatedGame(FrameSource):
 
     def grab(self) -> Frame | None:
         with self._lock:
+            now = self._now()
+            if self._last_frame is not None and any(a <= now < b for a, b in self.stall_windows):
+                return self._last_frame  # frozen capture: same frame_id again
             hud = self.snapshot_hud()
             img, regions = render(hud, self.layout, self.size)
             self.last_regions = regions
+            self._recent.append((img, regions))
             self._frame_id += 1
-            return Frame(img, self._now(), self._frame_id, "sim")
+            self._last_frame = Frame(img, now, self._frame_id, "sim")
+            return self._last_frame
+
+    def regions_for(self, image: ImageBGR) -> list[TextRegion]:
+        """Text the simulator drew into *this* frame (not merely the latest one)."""
+        with self._lock:
+            for img, regions in reversed(self._recent):
+                if img is image:
+                    return regions
+            return self.last_regions
