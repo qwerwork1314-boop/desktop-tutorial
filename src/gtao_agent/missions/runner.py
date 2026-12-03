@@ -68,7 +68,7 @@ HANDOFF_PAUSE = "heist_handoff"
 class HandoffRequired(MacroError):
     """The agent cannot make observable progress; a human has to take over."""
 
-    def __init__(self, reason: str, **data: Any) -> None:
+    def __init__(self, reason: str, /, **data: Any) -> None:
         super().__init__(Outcome.FAILED, f"handoff: {reason}")
         self.reason = reason
         self.data = data
@@ -242,7 +242,16 @@ class HeistRunner:
                 stage = self.select_stage(screen)
                 self._enter(stage, screen)
                 try:
-                    getattr(self, f"stage_{stage}")(screen)
+                    try:
+                        getattr(self, f"stage_{stage}")(screen)
+                    except HandoffRequired:
+                        raise
+                    except MacroError as e:
+                        if e.outcome not in (Outcome.FAILED, Outcome.TIMEOUT):
+                            raise  # cancelled: stop now, progress is saved below
+                        # a press that never took effect, a capture that stopped, ...:
+                        # the human is told (and the governor paused) like any handoff
+                        raise HandoffRequired(f"{stage}: {e.detail}", error=type(e).__name__) from e
                 except HandoffRequired as h:
                     if not self._handoff(h):
                         return MacroResult(
@@ -922,6 +931,11 @@ class HeistRunner:
             p.attempt_id = None
             self.save()
         self.emit("failed", mid, reason=s.shard_sub)
+        if self._stage_elapsed() >= 3 * self.cfg.fail_menu_wait_s:
+            # the shard stays but the options never appeared: do not press blind
+            raise HandoffRequired(
+                "MISSION FAILED options did not appear", mission=mid, failure_reason=s.shard_sub
+            )
         menu = (
             s
             if s.menu_rows

@@ -262,6 +262,16 @@ def test_repeated_failures_escalate_to_restart_then_quit_and_hand_off():
     assert income(rig) == []
 
 
+def test_failure_menu_that_never_appears_hands_off_without_pressing():
+    rig = make_rig(["slush_fund"], fail_at={("slush_fund", 1): "You died."}, fail_menu_delay_s=10_000.0)
+    res = rig.run()
+    assert res.outcome is Outcome.FAILED
+    assert res.data["handoff"]["reason"] == "MISSION FAILED options did not appear"
+    assert [k for phase, k in rig.world.key_log if phase == "failed"] == []
+    assert rig.world.fail_choices == [] and rig.released()
+    assert rig.clock.monotonic() - rig.world.phase_t < 60.0  # bounded, not max_iterations
+
+
 def test_lost_lobby_press_is_repeated_only_because_the_lobby_did_not_change():
     rig = make_rig(["slush_fund"], drop={("lobby", Key.MENU_ACCEPT): 1})
     res = rig.run()
