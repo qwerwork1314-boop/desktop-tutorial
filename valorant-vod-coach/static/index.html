@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VALORANT VOD Coach</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>VALORANT VOD Coach</h1>
+  <span class="sub">本機錄像教練 · 只分析已錄好的影片</span>
+  <div id="statusBar" class="status-bar"></div>
+</header>
+
+<main>
+  <!-- 1. Import -->
+  <section id="secImport" class="card">
+    <h2>1. 匯入錄像</h2>
+    <div class="grid2">
+      <div>
+        <label>本機檔案路徑（建議，不複製檔案）</label>
+        <input id="inPath" placeholder="C:\Users\你\Videos\valorant.mp4">
+        <div class="or">或</div>
+        <label>選擇檔案（會複製到 data 資料夾）</label>
+        <input id="inFile" type="file" accept="video/mp4,video/*">
+        <label class="inline"><input id="inShort" type="checkbox"> 這是短片，直接整段分析（≤ 單段上限秒數）</label>
+      </div>
+      <div>
+        <label>地圖（選填）</label><input id="inMap" list="maps">
+        <datalist id="maps"><option>Ascent<option>Bind<option>Haven<option>Split<option>Icebox<option>Breeze<option>Fracture<option>Pearl<option>Lotus<option>Sunset<option>Abyss<option>Corrode</datalist>
+        <label>角色（選填）</label><input id="inAgent" placeholder="例如 Jett">
+        <label>攻守方（選填）</label>
+        <select id="inSide"><option value="">未填</option><option value="attack">攻擊方</option><option value="defense">防守方</option></select>
+        <label>段位（選填）</label><input id="inRank" placeholder="例如 白金 2">
+      </div>
+    </div>
+    <button id="btnImport" class="primary">匯入</button>
+    <span id="projList"></span>
+  </section>
+
+  <!-- 2. Player & segments -->
+  <section id="secPlayer" class="card hidden">
+    <h2>2. 框選回合（原片時間）</h2>
+    <div class="player-wrap">
+      <video id="video" controls preload="metadata"></video>
+      <div class="now">目前時間：<b id="nowT">00:00.00</b></div>
+    </div>
+    <div id="timeline" class="timeline" title="點擊跳到該時間"><div id="tlCursor" class="tl-cursor"></div></div>
+    <div class="legend"><span class="lg seg"></span>選取片段 <span class="lg cand"></span>掃描候選 <span class="lg find"></span>建議卡 <span class="lg gt"></span>標註</div>
+    <div class="row">
+      <button id="btnIn">設為起點 (I)</button>
+      <span>起點 <b id="markIn">—</b></span>
+      <button id="btnOut">設為終點 (O)</button>
+      <span>終點 <b id="markOut">—</b></span>
+      <button id="btnAddSeg" class="primary">加入片段</button>
+    </div>
+    <ul id="segList" class="seg-list"></ul>
+    <div class="row">
+      <button id="btnPrepare" class="primary">本機切片與掃描</button>
+      <span class="hint">本機用 FFmpeg 切片（移除音軌）、1 fps 低頻掃描找交火時段、再對候選前後密集取格。不會上傳任何東西。</span>
+    </div>
+    <div id="prepOut"></div>
+  </section>
+
+  <!-- 3. Plan & analyze -->
+  <section id="secPlan" class="card hidden">
+    <h2>3. 分析前確認</h2>
+    <div class="row">
+      <label>供應商 <select id="selProvider"></select></label>
+      <label>模型 <select id="selModel"></select></label>
+      <label>分析模式 <select id="selMode"><option value="video">影片模式</option><option value="frames">影格模式</option></select></label>
+      <label id="mockWrap">Mock 情境 <select id="selScenario">
+        <option value="">normal</option><option>invalid</option><option>bad_json</option><option>slow</option><option>flaky</option><option>empty</option></select></label>
+      <button id="btnPlan">檢視送出內容</button>
+    </div>
+    <div id="planOut"></div>
+    <div class="row">
+      <button id="btnRun" class="primary" disabled>確認送出並分析</button>
+      <button id="btnCancel" class="danger hidden">取消分析</button>
+      <span id="runStatus"></span>
+    </div>
+  </section>
+
+  <!-- 4. Results -->
+  <section id="secResult" class="card hidden">
+    <h2>4. 分析結果</h2>
+    <div class="row">
+      <label>分析紀錄 <select id="selAnalysis"></select></label>
+      <a id="lnkMd" class="btn" download>匯出 Markdown</a>
+      <a id="lnkJson" class="btn" download>匯出 JSON</a>
+    </div>
+    <div id="resultHead"></div>
+    <div id="priorities"></div>
+    <div id="drill"></div>
+    <h3>建議卡（點擊跳到原片時間）</h3>
+    <div id="cards" class="cards"></div>
+    <details id="rejectedBox"><summary>未通過驗證的發現（不視為有效建議）</summary><div id="rejected"></div></details>
+    <details id="warnBox"><summary>驗證警告</summary><ul id="warnings"></ul></details>
+  </section>
+
+  <!-- 5. Compare -->
+  <section id="secCompare" class="card hidden">
+    <h2>5. 比較模型（同一組片段）</h2>
+    <p class="hint">先在播放器上標註你認為的關鍵時刻（例如實際交火開始），再比較各分析的時間誤差、被你標為錯誤的判斷、耗時與用量。</p>
+    <div class="row">
+      <button id="btnAddGt">在目前時間加入標註</button>
+      <input id="gtNote" placeholder="標註說明（選填）">
+    </div>
+    <ul id="gtList" class="seg-list"></ul>
+    <button id="btnCompare">更新比較表</button>
+    <div id="compareOut"></div>
+  </section>
+</main>
+<div id="toast" class="toast hidden"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
