@@ -31,3 +31,13 @@ codex exec --json --skip-git-repo-check --sandbox read-only \
 These flags were written from the Codex CLI documentation and have **not** been run
 against a real install (UNVERIFIED). If your CLI version differs, add flags through
 `[codex] extra_args` in the config.
+
+## Phase 3 tools
+
+Codex can run the whole Cluckin' Bell Farm Raid with the `run_heist` tool
+(`{"heist_id": "cluckin_bell", "resume": true}`) and read progress from the
+`gtao://heist/progress/cluckin_bell` resource. The runtime still starts paused, so
+`run_heist` returns `blocked` until a human presses Resume. When the runner hands
+off (unknown screen, minigame, unmatched objective), it pauses with reason
+`heist_handoff`; only a human can resume. `handle_mission_failure` with
+`action="replan"` reads a MISSION FAILED screen without pressing anything.

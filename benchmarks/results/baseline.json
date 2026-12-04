@@ -1,0 +1,1505 @@
+{
+ "label": "baseline",
+ "commit": "f7aa649",
+ "agent_src": "/tmp/gtao-bench-fuuryq4y/src",
+ "sim_src": "/home/user/desktop-tutorial/src/gtao_agent/sim",
+ "skipped_sim_modules": {},
+ "quick": false,
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu_count": 4,
+  "numpy": "2.5.3",
+  "opencv": "5.1.0",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "tesseract": "tesseract 5.3.4"
+ },
+ "results": {
+  "hud": {
+   "analyze_ms": {
+    "n": 300,
+    "median": 4.41,
+    "p95": 6.57,
+    "min": 3.11,
+    "max": 14.9
+   },
+   "health_abs_err": {
+    "n": 60,
+    "median": 0.002,
+    "p95": 0.004,
+    "min": 0.0,
+    "max": 0.004
+   },
+   "wanted_exact": "56/60"
+  },
+  "menu_ocr": {
+   "cold_read_ms": {
+    "n": 18,
+    "median": 195.7,
+    "p95": 263.7,
+    "min": 155.4,
+    "max": 263.7
+   },
+   "cached_read_ms": {
+    "n": 60,
+    "median": 4.11,
+    "p95": 4.54,
+    "min": 3.15,
+    "max": 5.29
+   },
+   "rows_exact": "162/162",
+   "selection_exact": "18/18"
+  },
+  "macros_oracle": {
+   "eat_snack/clean": {
+    "reported_ok": "10/10",
+    "verified_correct": "10/10",
+    "game_s": {
+     "n": 10,
+     "median": 0.42,
+     "p95": 0.42,
+     "min": 0.42,
+     "max": 0.42
+    },
+    "wall_ms": {
+     "n": 10,
+     "median": 44.4,
+     "p95": 100.7,
+     "min": 36.6,
+     "max": 100.7
+    },
+    "presses": {
+     "n": 10,
+     "median": 8.0,
+     "p95": 8.0,
+     "min": 8.0,
+     "max": 8.0
+    },
+    "failures": []
+   },
+   "invite_only/clean": {
+    "reported_ok": "10/10",
+    "verified_correct": "10/10",
+    "game_s": {
+     "n": 10,
+     "median": 3.37,
+     "p95": 3.37,
+     "min": 3.37,
+     "max": 3.37
+    },
+    "wall_ms": {
+     "n": 10,
+     "median": 405.5,
+     "p95": 453.7,
+     "min": 353.2,
+     "max": 453.7
+    },
+    "presses": {
+     "n": 10,
+     "median": 8.0,
+     "p95": 8.0,
+     "min": 8.0,
+     "max": 8.0
+    },
+    "failures": []
+   },
+   "eat_snack/latency": {
+    "reported_ok": "10/10",
+    "verified_correct": "10/10",
+    "game_s": {
+     "n": 10,
+     "median": 1.57,
+     "p95": 1.57,
+     "min": 1.57,
+     "max": 1.57
+    },
+    "wall_ms": {
+     "n": 10,
+     "median": 197.0,
+     "p95": 240.6,
+     "min": 184.1,
+     "max": 240.6
+    },
+    "presses": {
+     "n": 10,
+     "median": 8.0,
+     "p95": 8.0,
+     "min": 8.0,
+     "max": 8.0
+    },
+    "failures": []
+   },
+   "invite_only/latency": {
+    "reported_ok": "0/10",
+    "verified_correct": "0/10",
+    "game_s": {
+     "n": 10,
+     "median": 0.43,
+     "p95": 0.43,
+     "min": 0.43,
+     "max": 0.43
+    },
+    "wall_ms": {
+     "n": 10,
+     "median": 274.1,
+     "p95": 382.7,
+     "min": 213.7,
+     "max": 382.7
+    },
+    "presses": {
+     "n": 10,
+     "median": 4.0,
+     "p95": 4.0,
+     "min": 4.0,
+     "max": 4.0
+    },
+    "failures": [
+     "crashed: AssertionError: "
+    ]
+   },
+   "eat_snack/dropped_presses": {
+    "reported_ok": "10/10",
+    "verified_correct": "10/10",
+    "game_s": {
+     "n": 10,
+     "median": 1.73,
+     "p95": 1.73,
+     "min": 1.73,
+     "max": 1.73
+    },
+    "wall_ms": {
+     "n": 10,
+     "median": 199.5,
+     "p95": 242.1,
+     "min": 183.7,
+     "max": 242.1
+    },
+    "presses": {
+     "n": 10,
+     "median": 10.0,
+     "p95": 10.0,
+     "min": 10.0,
+     "max": 10.0
+    },
+    "failures": []
+   },
+   "invite_only/dropped_presses": {
+    "reported_ok": "0/10",
+    "verified_correct": "0/10",
+    "game_s": {
+     "n": 10,
+     "median": 0.86,
+     "p95": 0.86,
+     "min": 0.86,
+     "max": 0.86
+    },
+    "wall_ms": {
+     "n": 10,
+     "median": 491.0,
+     "p95": 734.5,
+     "min": 394.2,
+     "max": 734.5
+    },
+    "presses": {
+     "n": 10,
+     "median": 5.0,
+     "p95": 5.0,
+     "min": 5.0,
+     "max": 5.0
+    },
+    "failures": [
+     "crashed: AssertionError: "
+    ]
+   },
+   "eat_snack/animated_and_stall": {
+    "reported_ok": "10/10",
+    "verified_correct": "10/10",
+    "game_s": {
+     "n": 10,
+     "median": 1.07,
+     "p95": 1.07,
+     "min": 1.07,
+     "max": 1.07
+    },
+    "wall_ms": {
+     "n": 10,
+     "median": 49.9,
+     "p95": 217.9,
+     "min": 39.1,
+     "max": 217.9
+    },
+    "presses": {
+     "n": 10,
+     "median": 8.0,
+     "p95": 8.0,
+     "min": 8.0,
+     "max": 8.0
+    },
+    "failures": []
+   },
+   "invite_only/animated_and_stall": {
+    "reported_ok": "10/10",
+    "verified_correct": "10/10",
+    "game_s": {
+     "n": 10,
+     "median": 4.02,
+     "p95": 4.02,
+     "min": 4.02,
+     "max": 4.02
+    },
+    "wall_ms": {
+     "n": 10,
+     "median": 450.6,
+     "p95": 562.1,
+     "min": 404.9,
+     "max": 562.1
+    },
+    "presses": {
+     "n": 10,
+     "median": 8.0,
+     "p95": 8.0,
+     "min": 8.0,
+     "max": 8.0
+    },
+    "failures": []
+   }
+  },
+  "macros_tesseract": {
+   "eat_snack/clean": {
+    "reported_ok": "3/3",
+    "verified_correct": "3/3",
+    "game_s": {
+     "n": 3,
+     "median": 0.42,
+     "p95": 0.42,
+     "min": 0.42,
+     "max": 0.42
+    },
+    "wall_ms": {
+     "n": 3,
+     "median": 1124.6,
+     "p95": 1335.0,
+     "min": 1124.4,
+     "max": 1335.0
+    },
+    "presses": {
+     "n": 3,
+     "median": 8.0,
+     "p95": 8.0,
+     "min": 8.0,
+     "max": 8.0
+    },
+    "failures": []
+   },
+   "invite_only/clean": {
+    "reported_ok": "3/3",
+    "verified_correct": "3/3",
+    "game_s": {
+     "n": 3,
+     "median": 3.37,
+     "p95": 3.37,
+     "min": 3.37,
+     "max": 3.37
+    },
+    "wall_ms": {
+     "n": 3,
+     "median": 1677.4,
+     "p95": 1754.2,
+     "min": 1581.2,
+     "max": 1754.2
+    },
+    "presses": {
+     "n": 3,
+     "median": 8.0,
+     "p95": 8.0,
+     "min": 8.0,
+     "max": 8.0
+    },
+    "failures": []
+   },
+   "eat_snack/dropped_presses": {
+    "reported_ok": "3/3",
+    "verified_correct": "3/3",
+    "game_s": {
+     "n": 3,
+     "median": 1.73,
+     "p95": 1.73,
+     "min": 1.73,
+     "max": 1.73
+    },
+    "wall_ms": {
+     "n": 3,
+     "median": 1241.3,
+     "p95": 1456.5,
+     "min": 1116.5,
+     "max": 1456.5
+    },
+    "presses": {
+     "n": 3,
+     "median": 10.0,
+     "p95": 10.0,
+     "min": 10.0,
+     "max": 10.0
+    },
+    "failures": []
+   },
+   "invite_only/dropped_presses": {
+    "reported_ok": "0/3",
+    "verified_correct": "0/3",
+    "game_s": {
+     "n": 3,
+     "median": 0.86,
+     "p95": 0.86,
+     "min": 0.86,
+     "max": 0.86
+    },
+    "wall_ms": {
+     "n": 3,
+     "median": 982.2,
+     "p95": 1023.6,
+     "min": 934.0,
+     "max": 1023.6
+    },
+    "presses": {
+     "n": 3,
+     "median": 5.0,
+     "p95": 5.0,
+     "min": 5.0,
+     "max": 5.0
+    },
+    "failures": [
+     "crashed: AssertionError: "
+    ]
+   }
+  },
+  "drive": {
+   "preset=default/analog": {
+    "success": "15/16",
+    "game_s_all": {
+     "n": 16,
+     "median": 26.9,
+     "p95": 41.53,
+     "min": 18.87,
+     "max": 41.53
+    },
+    "game_s_successful": {
+     "n": 15,
+     "median": 26.27,
+     "p95": 41.53,
+     "min": 18.87,
+     "max": 41.53
+    },
+    "wall_ms": {
+     "n": 16,
+     "median": 1008.0,
+     "p95": 1530.0,
+     "min": 764.0,
+     "max": 1530.0
+    },
+    "failed_cases": [
+     "sports_random_3"
+    ],
+    "released_all": true,
+    "collisions": {
+     "n": 16,
+     "median": 0.0,
+     "p95": 9.0,
+     "min": 0.0,
+     "max": 9.0
+    },
+    "collisions_total": 14,
+    "max_dev_m": {
+     "n": 16,
+     "median": 8.68,
+     "p95": 27.86,
+     "min": 4.67,
+     "max": 27.86
+    },
+    "mean_dev_m": {
+     "n": 16,
+     "median": 1.21,
+     "p95": 8.85,
+     "min": 0.6,
+     "max": 8.85
+    },
+    "final_dist_m": {
+     "n": 16,
+     "median": 2.1,
+     "p95": 240.0,
+     "min": 1.4,
+     "max": 240.0
+    },
+    "cases": [
+     {
+      "case": "demo",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 22.33,
+      "wall_ms": 821,
+      "collisions": 0,
+      "max_dev_m": 7.04,
+      "mean_dev_m": 0.91,
+      "final_dist_m": 1.5,
+      "max_speed": 17.9,
+      "unstuck": 0,
+      "released": true
+     },
+     {
+      "case": "demo_grip_walls",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 23.2,
+      "wall_ms": 918,
+      "collisions": 0,
+      "max_dev_m": 7.01,
+      "mean_dev_m": 1.05,
+      "final_dist_m": 1.6,
+      "max_speed": 17.8,
+      "unstuck": 0,
+      "released": true
+     },
+     {
+      "case": "hairpin",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 41.53,
+      "wall_ms": 1530,
+      "collisions": 0,
+      "max_dev_m": 7.64,
+      "mean_dev_m": 1.0,
+      "final_dist_m": 1.4,
+      "max_speed": 17.8,
+      "unstuck": 0,
+      "released": true
+     },
+     {
+      "case": "chicane",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 18.93,
+      "wall_ms": 909,
+      "collisions": 0,
+      "max_dev_m": 4.67,
+      "mean_dev_m": 1.09,
+      "final_dist_m": 1.5,
+      "max_speed": 17.9,
+      "unstuck": 0,
+      "released": true
+     },
+     {
+      "case": "straight_then_90",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 34.93,
+      "wall_ms": 1467,
+      "collisions": 0,
+      "max_dev_m": 7.22,
+      "mean_dev_m": 0.6,
+      "final_dist_m": 2.2,
+      "max_speed": 17.9,
+      "unstuck": 0,
+      "released": true
+     },
+     {
+      "case": "wrong_way_start",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 27.53,
+      "wall_ms": 1129,
+      "collisions": 0,
+      "max_dev_m": 8.95,
+      "mean_dev_m": 1.6,
+      "final_dist_m": 2.7,
+      "max_speed": 17.8,
+      "unstuck": 0,
+      "released": true
+     },
+     {
+      "case": "off_route_start",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 25.93,
+      "wall_ms": 931,
+      "collisions": 0,
+      "max_dev_m": 11.79,
+      "mean_dev_m": 1.61,
+      "final_dist_m": 1.5,
+      "max_speed": 17.5,
+      "unstuck": 0,
+      "released": true
+     },
+     {
+      "case": "sports_demo",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 30.6,
+      "wall_ms": 1138,
+      "collisions": 3,
+      "max_dev_m": 9.98,
+      "mean_dev_m": 2.15,
+      "final_dist_m": 8.5,
+      "max_speed": 27.9,
+      "unstuck": 2,
+      "released": true
+     },
+     {
+      "case": "sports_hairpin",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 23.33,
+      "wall_ms": 999,
+      "collisions": 0,
+      "max_dev_m": 8.44,
+      "mean_dev_m": 1.29,
+      "final_dist_m": 8.7,
+      "max_speed": 29.5,
+      "unstuck": 0,
+      "released": true
+     },
+     {
+      "case": "sports_straight_then_90",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 29.47,
+      "wall_ms": 985,
+      "collisions": 2,
+      "max_dev_m": 12.08,
+      "mean_dev_m": 0.98,
+      "final_dist_m": 10.4,
+      "max_speed": 34.1,
+      "unstuck": 1,
+      "released": true
+     },
+     {
+      "case": "random_0",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 22.53,
+      "wall_ms": 965,
+      "collisions": 0,
+      "max_dev_m": 8.04,
+      "mean_dev_m": 1.1,
+      "final_dist_m": 2.1,
+      "max_speed": 17.9,
+      "unstuck": 0,
+      "released": true
+     },
+     {
+      "case": "sports_random_1",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 26.27,
+      "wall_ms": 1119,
+      "collisions": 0,
+      "max_dev_m": 27.86,
+      "mean_dev_m": 7.74,
+      "final_dist_m": 2.1,
+      "max_speed": 24.6,
+      "unstuck": 0,
+      "released": true
+     },
+     {
+      "case": "random_2",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 34.73,
+      "wall_ms": 1458,
+      "collisions": 0,
+      "max_dev_m": 8.74,
+      "mean_dev_m": 1.14,
+      "final_dist_m": 6.1,
+      "max_speed": 18.0,
+      "unstuck": 0,
+      "released": true
+     },
+     {
+      "case": "sports_random_3",
+      "outcome": "failed",
+      "ok": false,
+      "game_s": 30.27,
+      "wall_ms": 1016,
+      "collisions": 9,
+      "max_dev_m": 25.27,
+      "mean_dev_m": 8.85,
+      "final_dist_m": 240.0,
+      "max_speed": 27.5,
+      "unstuck": null,
+      "released": true
+     },
+     {
+      "case": "random_4",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 31.13,
+      "wall_ms": 1222,
+      "collisions": 0,
+      "max_dev_m": 8.62,
+      "mean_dev_m": 1.34,
+      "final_dist_m": 2.1,
+      "max_speed": 18.0,
+      "unstuck": 0,
+      "released": true
+     },
+     {
+      "case": "sports_random_5",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 18.87,
+      "wall_ms": 764,
+      "collisions": 0,
+      "max_dev_m": 20.41,
+      "mean_dev_m": 6.22,
+      "final_dist_m": 1.8,
+      "max_speed": 28.9,
+      "unstuck": 0,
+      "released": true
+     }
+    ]
+   },
+   "preset=default/keyboard": {
+    "success": "16/16",
+    "game_s_all": {
+     "n": 16,
+     "median": 30.13,
+     "p95": 45.13,
+     "min": 20.67,
+     "max": 45.13
+    },
+    "game_s_successful": {
+     "n": 16,
+     "median": 30.13,
+     "p95": 45.13,
+     "min": 20.67,
+     "max": 45.13
+    },
+    "wall_ms": {
+     "n": 16,
+     "median": 1138.0,
+     "p95": 1801.0,
+     "min": 800.0,
+     "max": 1801.0
+    },
+    "failed_cases": [],
+    "released_all": true,
+    "collisions": {
+     "n": 16,
+     "median": 0.0,
+     "p95": 6.0,
+     "min": 0.0,
+     "max": 6.0
+    },
+    "collisions_total": 17,
+    "max_dev_m": {
+     "n": 16,
+     "median": 8.0,
+     "p95": 23.13,
+     "min": 5.81,
+     "max": 23.13
+    },
+    "mean_dev_m": {
+     "n": 16,
+     "median": 2.04,
+     "p95": 7.48,
+     "min": 0.74,
+     "max": 7.48
+    },
+    "final_dist_m": {
+     "n": 16,
+     "median": 4.15,
+     "p95": 8.3,
+     "min": 1.3,
+     "max": 8.3
+    },
+    "cases": [
+     {
+      "case": "demo",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 22.73,
+      "wall_ms": 903,
+      "collisions": 0,
+      "max_dev_m": 7.17,
+      "mean_dev_m": 0.9,
+      "final_dist_m": 2.1,
+      "max_speed": 17.7,
+      "unstuck": 0,
+      "released": true
+     },
+     {
+      "case": "demo_grip_walls",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 26.4,
+      "wall_ms": 1067,
+      "collisions": 0,
+      "max_dev_m": 7.93,
+      "mean_dev_m": 1.76,
+      "final_dist_m": 2.6,
+      "max_speed": 16.5,
+      "unstuck": 0,
+      "released": true
+     },
+     {
+      "case": "hairpin",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 45.13,
+      "wall_ms": 1801,
+      "collisions": 0,
+      "max_dev_m": 7.71,
+      "mean_dev_m": 1.16,
+      "final_dist_m": 2.7,
+      "max_speed": 17.1,
+      "unstuck": 0,
+      "released": true
+     },
+     {
+      "case": "chicane",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 21.8,
+      "wall_ms": 899,
+      "collisions": 0,
+      "max_dev_m": 7.29,
+      "mean_dev_m": 1.88,
+      "final_dist_m": 3.7,
+      "max_speed": 16.2,
+      "unstuck": 0,
+      "released": true
+     },
+     {
+      "case": "straight_then_90",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 37.93,
+      "wall_ms": 1458,
+      "collisions": 0,
+      "max_dev_m": 5.81,
+      "mean_dev_m": 0.74,
+      "final_dist_m": 1.3,
+      "max_speed": 17.2,
+      "unstuck": 0,
+      "released": true
+     },
+     {
+      "case": "wrong_way_start",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 30.73,
+      "wall_ms": 1142,
+      "collisions": 0,
+      "max_dev_m": 8.96,
+      "mean_dev_m": 2.49,
+      "final_dist_m": 2.0,
+      "max_speed": 16.9,
+      "unstuck": 0,
+      "released": true
+     },
+     {
+      "case": "off_route_start",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 29.53,
+      "wall_ms": 1112,
+      "collisions": 0,
+      "max_dev_m": 11.67,
+      "mean_dev_m": 2.53,
+      "final_dist_m": 2.6,
+      "max_speed": 16.5,
+      "unstuck": 0,
+      "released": true
+     },
+     {
+      "case": "sports_demo",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 40.53,
+      "wall_ms": 1376,
+      "collisions": 6,
+      "max_dev_m": 18.07,
+      "mean_dev_m": 5.21,
+      "final_dist_m": 6.9,
+      "max_speed": 28.6,
+      "unstuck": 3,
+      "released": true
+     },
+     {
+      "case": "sports_hairpin",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 25.87,
+      "wall_ms": 1133,
+      "collisions": 0,
+      "max_dev_m": 8.06,
+      "mean_dev_m": 2.01,
+      "final_dist_m": 7.2,
+      "max_speed": 27.1,
+      "unstuck": 0,
+      "released": true
+     },
+     {
+      "case": "sports_straight_then_90",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 29.27,
+      "wall_ms": 1070,
+      "collisions": 3,
+      "max_dev_m": 14.23,
+      "mean_dev_m": 1.44,
+      "final_dist_m": 8.3,
+      "max_speed": 33.8,
+      "unstuck": 1,
+      "released": true
+     },
+     {
+      "case": "random_0",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 25.33,
+      "wall_ms": 1022,
+      "collisions": 0,
+      "max_dev_m": 6.21,
+      "mean_dev_m": 1.81,
+      "final_dist_m": 4.6,
+      "max_speed": 16.9,
+      "unstuck": 0,
+      "released": true
+     },
+     {
+      "case": "sports_random_1",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 37.67,
+      "wall_ms": 1314,
+      "collisions": 3,
+      "max_dev_m": 19.11,
+      "mean_dev_m": 5.5,
+      "final_dist_m": 4.8,
+      "max_speed": 22.0,
+      "unstuck": 2,
+      "released": true
+     },
+     {
+      "case": "random_2",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 40.6,
+      "wall_ms": 1475,
+      "collisions": 0,
+      "max_dev_m": 6.97,
+      "mean_dev_m": 2.06,
+      "final_dist_m": 5.5,
+      "max_speed": 17.1,
+      "unstuck": 0,
+      "released": true
+     },
+     {
+      "case": "sports_random_3",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 37.4,
+      "wall_ms": 1249,
+      "collisions": 5,
+      "max_dev_m": 14.08,
+      "mean_dev_m": 4.19,
+      "final_dist_m": 4.7,
+      "max_speed": 28.3,
+      "unstuck": 2,
+      "released": true
+     },
+     {
+      "case": "random_4",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 36.53,
+      "wall_ms": 1529,
+      "collisions": 0,
+      "max_dev_m": 7.14,
+      "mean_dev_m": 2.31,
+      "final_dist_m": 2.6,
+      "max_speed": 16.3,
+      "unstuck": 0,
+      "released": true
+     },
+     {
+      "case": "sports_random_5",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 20.67,
+      "wall_ms": 800,
+      "collisions": 0,
+      "max_dev_m": 23.13,
+      "mean_dev_m": 7.48,
+      "final_dist_m": 4.7,
+      "max_speed": 25.3,
+      "unstuck": 0,
+      "released": true
+     }
+    ]
+   },
+   "preset=conservative": {
+    "skipped": "this commit has no drive presets"
+   },
+   "preset=fast": {
+    "skipped": "this commit has no drive presets"
+   },
+   "preset=legacy": {
+    "skipped": "this commit has no drive presets"
+   }
+  },
+  "heli": {
+   "preset=default/analog": {
+    "success": "5/9",
+    "game_s_all": {
+     "n": 9,
+     "median": 62.87,
+     "p95": 300.07,
+     "min": 33.8,
+     "max": 300.07
+    },
+    "game_s_successful": {
+     "n": 5,
+     "median": 47.73,
+     "p95": 62.87,
+     "min": 33.8,
+     "max": 62.87
+    },
+    "wall_ms": {
+     "n": 9,
+     "median": 1515.0,
+     "p95": 7545.0,
+     "min": 825.0,
+     "max": 7545.0
+    },
+    "failed_cases": [
+     "d180_w3_4",
+     "d320_w3_5",
+     "d500_w4.5_6",
+     "d800_w4.5_7"
+    ],
+    "released_all": true,
+    "landing_error_m": {
+     "n": 9,
+     "median": 5.66,
+     "p95": 16.47,
+     "min": 1.19,
+     "max": 16.47
+    },
+    "max_alt_m": {
+     "n": 9,
+     "median": 94.3,
+     "p95": 94.3,
+     "min": 92.6,
+     "max": 94.3
+    },
+    "cases": [
+     {
+      "case": "demo",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 47.73,
+      "wall_ms": 1160,
+      "landing_error_m": 3.13,
+      "max_alt_m": 94.3,
+      "released": true,
+      "wind": [
+       0.0,
+       0.0
+      ],
+      "gust": 0.0,
+      "distance_m": 455
+     },
+     {
+      "case": "d180_w0_0",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 33.8,
+      "wall_ms": 825,
+      "landing_error_m": 3.25,
+      "max_alt_m": 92.6,
+      "released": true,
+      "wind": [
+       -0.0,
+       0.0
+      ],
+      "gust": 0.0,
+      "distance_m": 180
+     },
+     {
+      "case": "d320_w0_1",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 40.93,
+      "wall_ms": 984,
+      "landing_error_m": 3.05,
+      "max_alt_m": 94.3,
+      "released": true,
+      "wind": [
+       0.0,
+       -0.0
+      ],
+      "gust": 0.0,
+      "distance_m": 320
+     },
+     {
+      "case": "d500_w1.5_2",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 49.2,
+      "wall_ms": 1186,
+      "landing_error_m": 1.19,
+      "max_alt_m": 94.3,
+      "released": true,
+      "wind": [
+       -1.35,
+       0.65
+      ],
+      "gust": 1.5,
+      "distance_m": 500
+     },
+     {
+      "case": "d800_w1.5_3",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 62.87,
+      "wall_ms": 1515,
+      "landing_error_m": 5.66,
+      "max_alt_m": 94.3,
+      "released": true,
+      "wind": [
+       1.42,
+       -0.49
+      ],
+      "gust": 0.0,
+      "distance_m": 800
+     },
+     {
+      "case": "d180_w3_4",
+      "outcome": "timeout",
+      "ok": false,
+      "game_s": 300.07,
+      "wall_ms": 7025,
+      "landing_error_m": 10.37,
+      "max_alt_m": 94.3,
+      "released": true,
+      "wind": [
+       1.01,
+       -2.82
+      ],
+      "gust": 0.0,
+      "distance_m": 180
+     },
+     {
+      "case": "d320_w3_5",
+      "outcome": "timeout",
+      "ok": false,
+      "game_s": 300.07,
+      "wall_ms": 7094,
+      "landing_error_m": 8.8,
+      "max_alt_m": 94.3,
+      "released": true,
+      "wind": [
+       -0.08,
+       3.0
+      ],
+      "gust": 1.5,
+      "distance_m": 320
+     },
+     {
+      "case": "d500_w4.5_6",
+      "outcome": "timeout",
+      "ok": false,
+      "game_s": 300.07,
+      "wall_ms": 7476,
+      "landing_error_m": 16.47,
+      "max_alt_m": 94.3,
+      "released": true,
+      "wind": [
+       -0.31,
+       4.49
+      ],
+      "gust": 0.0,
+      "distance_m": 500
+     },
+     {
+      "case": "d800_w4.5_7",
+      "outcome": "timeout",
+      "ok": false,
+      "game_s": 300.07,
+      "wall_ms": 7545,
+      "landing_error_m": 16.47,
+      "max_alt_m": 94.3,
+      "released": true,
+      "wind": [
+       -2.92,
+       -3.42
+      ],
+      "gust": 0.0,
+      "distance_m": 800
+     }
+    ]
+   },
+   "preset=default/keyboard": {
+    "success": "5/9",
+    "game_s_all": {
+     "n": 9,
+     "median": 62.8,
+     "p95": 300.07,
+     "min": 33.73,
+     "max": 300.07
+    },
+    "game_s_successful": {
+     "n": 5,
+     "median": 47.6,
+     "p95": 62.8,
+     "min": 33.73,
+     "max": 62.8
+    },
+    "wall_ms": {
+     "n": 9,
+     "median": 1371.0,
+     "p95": 7380.0,
+     "min": 871.0,
+     "max": 7380.0
+    },
+    "failed_cases": [
+     "d180_w3_4",
+     "d320_w3_5",
+     "d500_w4.5_6",
+     "d800_w4.5_7"
+    ],
+    "released_all": true,
+    "landing_error_m": {
+     "n": 9,
+     "median": 5.49,
+     "p95": 16.5,
+     "min": 2.74,
+     "max": 16.5
+    },
+    "max_alt_m": {
+     "n": 9,
+     "median": 94.8,
+     "p95": 94.8,
+     "min": 92.4,
+     "max": 94.8
+    },
+    "cases": [
+     {
+      "case": "demo",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 47.6,
+      "wall_ms": 1278,
+      "landing_error_m": 3.51,
+      "max_alt_m": 94.8,
+      "released": true,
+      "wind": [
+       0.0,
+       0.0
+      ],
+      "gust": 0.0,
+      "distance_m": 455
+     },
+     {
+      "case": "d180_w0_0",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 33.73,
+      "wall_ms": 871,
+      "landing_error_m": 3.11,
+      "max_alt_m": 92.4,
+      "released": true,
+      "wind": [
+       -0.0,
+       0.0
+      ],
+      "gust": 0.0,
+      "distance_m": 180
+     },
+     {
+      "case": "d320_w0_1",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 40.87,
+      "wall_ms": 1007,
+      "landing_error_m": 3.18,
+      "max_alt_m": 94.2,
+      "released": true,
+      "wind": [
+       0.0,
+       -0.0
+      ],
+      "gust": 0.0,
+      "distance_m": 320
+     },
+     {
+      "case": "d500_w1.5_2",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 49.13,
+      "wall_ms": 1315,
+      "landing_error_m": 2.74,
+      "max_alt_m": 94.8,
+      "released": true,
+      "wind": [
+       -1.35,
+       0.65
+      ],
+      "gust": 1.5,
+      "distance_m": 500
+     },
+     {
+      "case": "d800_w1.5_3",
+      "outcome": "ok",
+      "ok": true,
+      "game_s": 62.8,
+      "wall_ms": 1371,
+      "landing_error_m": 5.49,
+      "max_alt_m": 94.8,
+      "released": true,
+      "wind": [
+       1.42,
+       -0.49
+      ],
+      "gust": 0.0,
+      "distance_m": 800
+     },
+     {
+      "case": "d180_w3_4",
+      "outcome": "timeout",
+      "ok": false,
+      "game_s": 300.07,
+      "wall_ms": 7380,
+      "landing_error_m": 10.16,
+      "max_alt_m": 94.8,
+      "released": true,
+      "wind": [
+       1.01,
+       -2.82
+      ],
+      "gust": 0.0,
+      "distance_m": 180
+     },
+     {
+      "case": "d320_w3_5",
+      "outcome": "timeout",
+      "ok": false,
+      "game_s": 300.07,
+      "wall_ms": 6691,
+      "landing_error_m": 8.77,
+      "max_alt_m": 94.8,
+      "released": true,
+      "wind": [
+       -0.08,
+       3.0
+      ],
+      "gust": 1.5,
+      "distance_m": 320
+     },
+     {
+      "case": "d500_w4.5_6",
+      "outcome": "timeout",
+      "ok": false,
+      "game_s": 300.07,
+      "wall_ms": 6301,
+      "landing_error_m": 16.48,
+      "max_alt_m": 94.8,
+      "released": true,
+      "wind": [
+       -0.31,
+       4.49
+      ],
+      "gust": 0.0,
+      "distance_m": 500
+     },
+     {
+      "case": "d800_w4.5_7",
+      "outcome": "timeout",
+      "ok": false,
+      "game_s": 300.07,
+      "wall_ms": 7008,
+      "landing_error_m": 16.5,
+      "max_alt_m": 94.8,
+      "released": true,
+      "wind": [
+       -2.92,
+       -3.42
+      ],
+      "gust": 0.0,
+      "distance_m": 800
+     }
+    ]
+   },
+   "preset=conservative": {
+    "skipped": "this commit has no flight presets"
+   },
+   "preset=fast": {
+    "skipped": "this commit has no flight presets"
+   }
+  },
+  "fingerprint": {
+   "success": "12/12",
+   "game_s_all": {
+    "n": 12,
+    "median": 2.08,
+    "p95": 2.72,
+    "min": 1.6,
+    "max": 2.72
+   },
+   "game_s_successful": {
+    "n": 12,
+    "median": 2.08,
+    "p95": 2.72,
+    "min": 1.6,
+    "max": 2.72
+   },
+   "wall_ms": {
+    "n": 12,
+    "median": 1075.0,
+    "p95": 1416.0,
+    "min": 829.0,
+    "max": 1416.0
+   },
+   "failed_cases": [],
+   "released_all": true,
+   "presses": {
+    "n": 12,
+    "median": 44.0,
+    "p95": 60.0,
+    "min": 32.0,
+    "max": 60.0
+   },
+   "failed_submits": {
+    "n": 12,
+    "median": 0.0,
+    "p95": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "cases": [
+    {
+     "case": "seed0_distort",
+     "outcome": "ok",
+     "ok": true,
+     "game_s": 2.72,
+     "wall_ms": 1416,
+     "presses": 60,
+     "failed_submits": 0
+    },
+    {
+     "case": "seed1_distort",
+     "outcome": "ok",
+     "ok": true,
+     "game_s": 1.96,
+     "wall_ms": 1039,
+     "presses": 41,
+     "failed_submits": 0
+    },
+    {
+     "case": "seed2_distort",
+     "outcome": "ok",
+     "ok": true,
+     "game_s": 2.16,
+     "wall_ms": 1220,
+     "presses": 46,
+     "failed_submits": 0
+    },
+    {
+     "case": "seed3_distort",
+     "outcome": "ok",
+     "ok": true,
+     "game_s": 2.32,
+     "wall_ms": 1289,
+     "presses": 50,
+     "failed_submits": 0
+    },
+    {
+     "case": "seed4_distort",
+     "outcome": "ok",
+     "ok": true,
+     "game_s": 2.24,
+     "wall_ms": 1108,
+     "presses": 48,
+     "failed_submits": 0
+    },
+    {
+     "case": "seed5_distort",
+     "outcome": "ok",
+     "ok": true,
+     "game_s": 2.04,
+     "wall_ms": 1059,
+     "presses": 43,
+     "failed_submits": 0
+    },
+    {
+     "case": "seed6_distort",
+     "outcome": "ok",
+     "ok": true,
+     "game_s": 2.12,
+     "wall_ms": 1091,
+     "presses": 45,
+     "failed_submits": 0
+    },
+    {
+     "case": "seed7_distort",
+     "outcome": "ok",
+     "ok": true,
+     "game_s": 1.88,
+     "wall_ms": 1015,
+     "presses": 39,
+     "failed_submits": 0
+    },
+    {
+     "case": "seed8_distort",
+     "outcome": "ok",
+     "ok": true,
+     "game_s": 2.36,
+     "wall_ms": 1176,
+     "presses": 51,
+     "failed_submits": 0
+    },
+    {
+     "case": "seed9_distort",
+     "outcome": "ok",
+     "ok": true,
+     "game_s": 1.6,
+     "wall_ms": 829,
+     "presses": 32,
+     "failed_submits": 0
+    },
+    {
+     "case": "seed10_distort",
+     "outcome": "ok",
+     "ok": true,
+     "game_s": 1.76,
+     "wall_ms": 944,
+     "presses": 36,
+     "failed_submits": 0
+    },
+    {
+     "case": "seed11_distort",
+     "outcome": "ok",
+     "ok": true,
+     "game_s": 1.64,
+     "wall_ms": 873,
+     "presses": 33,
+     "failed_submits": 0
+    }
+   ]
+  },
+  "heist": {
+   "skipped": "not implemented in this commit (No module named 'gtao_agent.missions')"
+  }
+ },
+ "section_wall_s": {
+  "hud": 4.6,
+  "menu_ocr": 5.1,
+  "macros_oracle": 21.9,
+  "macros_tesseract": 15.4,
+  "drive": 36.9,
+  "heli": 68.1,
+  "fingerprint": 15.6,
+  "heist": 0.0
+ }
+}

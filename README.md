@@ -68,34 +68,30 @@ The runtime **starts paused**. Nothing is pressed until a human clicks **Resume*
 **E-Stop** (dashboard button, `Ctrl+Shift+Backspace` on Windows, or the MCP
 `emergency_stop` tool) is latched: only a human can reset it.
 
-## Performance
+## Performance and reliability
 
-Measured with `gtao-agent bench` and the simulators (1080p frames, CPU only):
+`python benchmarks/compare.py` runs the baseline commit (`f7aa649`) and the current
+tree against the **same** simulator modules, seeds, routes and fault schedules, one
+after the other on one machine, and writes `benchmarks/results/summary.md`. All
+numbers are SYNTHETIC (simulators only); real-capture replay and live-game runs are
+unverified. Highlights (full tables and interpretation in Traditional Chinese:
+[docs/zh-TW/BENCHMARKS.md](docs/zh-TW/BENCHMARKS.md)):
 
-| | before | now |
+| | baseline `f7aa649` | final |
 |---|---|---|
-| HUD perception per frame | 3.9 ms | 3.0 ms |
-| Interaction Menu read (Tesseract, 10 rows + title) | 1384 ms | ~200 ms first read, ~6 ms cached |
-| Eat-snack macro (game time) | 1.44 s | 0.42 s |
-| Invite-Only navigation, excluding load (game time) | 1.57 s | 0.37 s |
-| Fingerprint cloner (game time, mean of 6) | 7.9 s | 2.2 s |
-| Demo drive (sim) | 27.9 s | 22.3 s |
-| Helicopter flight + landing (sim) | 60.0 s | 47.7 s |
+| Invite-Only macro with input latency / dropped presses | 0/10 / 0/10 (crash) | 10/10 / 10/10 |
+| Drive, 16 seeded routes (analog): success, collisions | 15/16, 14 | 16/16, 0 |
+| Drive, total game time on the 15 routes both finish | 411.3 s | 423.7 s (+3%) |
+| Helicopter, 9 distance/wind cases: success, landing error median / P95 | 5/9, 5.66 / 16.47 m | 9/9, 1.94 / 3.6 m |
+| Helicopter, total game time on the 5 cases both finish | 234.5 s | 248.9 s (+6%) |
+| Menu OCR (Tesseract, 10 rows + title): cold / cached, median | 196 / 4.1 ms | 162 / 4.3 ms (no real change) |
+| Cluckin' Bell raid in the mission simulator, clean / with faults | not implemented | 3/3 / 3/3 |
 
-Where the speed comes from:
-
-* **Batched OCR.** All menu rows and the title go to Tesseract in one call, and
-  results are cached by the binarised pixels.
-* **Screen-reactive presses (`MacroContext.tap_and_watch`).** After each press the
-  macro continues as soon as the watched screen region redraws, instead of waiting
-  a fixed 180 ms.
-* **Look-ahead throttle.** Driving runs at full throttle on straights and slows for
-  bends it sees further along the GPS route.
-* **Faster flight.** The helicopter climbs while it flies, and descends fast with a
-  PID position hold that cancels wind drift.
-
-Run `gtao-agent bench --config agent.toml` on your PC to measure your real capture
-path. Game-time numbers on the real game also depend on how fast GTA redraws.
+The final code is more reliable and slightly slower: it brakes for corners, slows to
+stop on target, and re-checks the screen before repeating a press. Use the
+`conservative` presets for first real-game runs; the simulators' handling is not
+GTA's. Run `gtao-agent bench --config agent.toml` on your PC to measure your real
+capture path.
 
 ## Layout
 

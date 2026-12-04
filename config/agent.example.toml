@@ -2,6 +2,7 @@
 locale = "en-US"            # en-US | zh-TW
 
 # Capture: sim (menu simulator) | sim_drive | sim_heli | sim_fingerprint (Phase 2 simulators)
+#          | sim_mission (Phase 3 mission simulator; pair with ocr = "sim_oracle" or "tesseract")
 #          | replay (fixture dir) | dxgi (Windows desktop duplication) | capture_card
 capture = "sim"
 # replay_dir = "fixtures/my_recordings"

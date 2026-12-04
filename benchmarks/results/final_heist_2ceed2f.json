@@ -1,0 +1,63 @@
+{
+ "label": "final",
+ "commit": "2ceed2f",
+ "agent_src": "src",
+ "sim_src": "src/gtao_agent/sim",
+ "skipped_sim_modules": {},
+ "quick": false,
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu_count": 4,
+  "numpy": "2.5.3",
+  "opencv": "5.1.0",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "tesseract": "tesseract 5.3.4"
+ },
+ "results": {
+  "heist": {
+   "clean": {
+    "reported_ok": "3/3",
+    "verified_correct": "3/3",
+    "game_s": {
+     "n": 3,
+     "median": 464.4,
+     "p95": 465.6,
+     "min": 461.8,
+     "max": 465.6
+    },
+    "wall_s": {
+     "n": 3,
+     "median": 29.18,
+     "p95": 29.33,
+     "min": 29.13,
+     "max": 29.33
+    },
+    "failures": []
+   },
+   "faults": {
+    "reported_ok": "3/3",
+    "verified_correct": "3/3",
+    "game_s": {
+     "n": 3,
+     "median": 625.9,
+     "p95": 627.5,
+     "min": 623.7,
+     "max": 627.5
+    },
+    "wall_s": {
+     "n": 3,
+     "median": 42.01,
+     "p95": 42.46,
+     "min": 41.68,
+     "max": 42.46
+    },
+    "failures": []
+   }
+  }
+ },
+ "section_wall_s": {
+  "heist": 213.8
+ }
+}

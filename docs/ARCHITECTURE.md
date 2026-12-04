@@ -105,6 +105,9 @@ frame ─► minimap crop ─┬─ gps_heading (route ring)  ─► PD steer �
   PASSED was seen and whether its payout was recorded. It is saved before and after
   every non-repeatable action. A resumed run therefore never relaunches a completed
   mission, never re-accepts a lobby it already left, and never records income twice.
+  After a handoff, "the mission is still running" is re-derived from the screen; if
+  the human finished it, the next mission's lobby, title card or results screen
+  credits it as `completed_inferred` (no payout is invented).
 * **Failure recovery.** MISSION FAILED → quick restart (×2) → restart (×1) → quit
   and hand off. Every attempt is written to the attempt history with its failure
   reason.

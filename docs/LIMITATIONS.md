@@ -49,7 +49,7 @@ while this was built.
 | Radar threat blips, reticle lock-on, on-foot radar scale | SYNTHETIC_VERIFIED | Assumes blue police and red enemy blips, a red-tinted reticle when locked, and a fixed radar scale on foot. Real radar zoom and blip art are unverified. |
 | Heist definition (`data/heists/cluckin_bell.json`) | UNVERIFIED | Six missions in order (Slush Fund → … → Scene of the Crime), taken from public guides. Not checked in game. The workflow does not script mission content: it follows the on-screen objective text. |
 | Objective rules (`data/objective_rules.json`) | UNVERIFIED | Nine keyword rules map objective text to an action (travel, enter vehicle, interact, evade, combat, hold, wait, minigame). Anything unmatched is handed to a human. The real objective wording is unverified. |
-| Heist runner (`missions/runner.py`) | SYNTHETIC_VERIFIED in sim / UNVERIFIED in game | Observe → stage → act loop. Every stage has an entry condition, a success condition, a timeout and a recovery path. Persists progress after each step, so a resumed run never relaunches a completed mission or presses a non-idempotent button twice. Tested end to end in `MissionWorld`, with slow loading, unknown screens, cancels at five points, E-Stop / pause / focus loss, mission failure and lost key presses. **No simulator pass is an in-game raid.** |
+| Heist runner (`missions/runner.py`) | SYNTHETIC_VERIFIED in sim / UNVERIFIED in game | Observe → stage → act loop. Every stage has an entry condition, a success condition, a timeout and a recovery path. Persists progress after each step, so a resumed run never relaunches a completed mission or presses a non-idempotent button twice. Tested end to end in `MissionWorld`, with slow loading, unknown screens, cancels at five points, E-Stop / pause / focus loss, mission failure, lost key presses, and a mission the human finished by hand during a handoff (credited as `completed_inferred`, no payout invented). **No simulator pass is an in-game raid.** |
 | On-foot movement (`controllers/on_foot.py`) | SYNTHETIC_VERIFIED in sim / UNVERIFIED in game | Walks toward the radar blip. No obstacle, door or stair handling; a blocked path ends in a handoff after the attempt limit. |
 | Evade (`controllers/evade.py`) | SYNTHETIC_VERIFIED in sim / UNVERIFIED in game | Drives away from police blips until the wanted level clears. The sim's police are a crude chaser; real GTA police roadblocks and helicopters are not modelled. |
 | Combat (`controllers/combat.py`) | SYNTHETIC_VERIFIED in sim / UNVERIFIED in game | Uses only the game's own lock-on (aim → lock → fire) against NPC targets. Refuses (handoff) unless the session is INVITE_ONLY and the backend is a gamepad. No cover, no weapon choice, no healing beyond the snack policy. |
@@ -96,13 +96,20 @@ Live-game risks, roughly in the order they are likely to bite:
    and hands off after `unknown_grace_s` (it does not press anything blind).
 2. **Objective wording.** Objectives that no rule matches are handed off. Expect
    several handoffs on a first live run until `data/objective_rules.json` is edited.
-3. **Driving and flying.** No traffic or obstacle avoidance, no landing-zone check.
+3. **Objective line persistence.** The runner assumes the objective line stays on
+   screen during a mission. If the real game fades it out after a few seconds, the
+   runner treats "in a mission, no objective" as a transition and hands off after
+   `transition_timeout_s`. Only a real recording can settle this.
+4. **Mission order.** Taken from public guides (unverified). If the real order
+   differs, the runner hands off when it sees a lobby for a mission it already
+   counted as done, instead of acting on it.
+5. **Driving and flying.** No traffic or obstacle avoidance, no landing-zone check.
    Failures surface as "stuck" or timeouts and end in a retry, then a handoff.
-4. **Combat.** Lock-on only, no cover. Expect deaths and mission failures; the runner
+6. **Combat.** Lock-on only, no cover. Expect deaths and mission failures; the runner
    quick-restarts twice, restarts once, then quits and hands off.
-5. **Input.** SendInput is keyboard-only. Analog steering and combat need the
+7. **Input.** SendInput is keyboard-only. Analog steering and combat need the
    virtual gamepad (`vgamepad` / ViGEmBus), which has not been run here.
-6. **Account risk.** Automating GTA Online can violate Rockstar's terms. See the
+8. **Account risk.** Automating GTA Online can violate Rockstar's terms. See the
    README.
 
 ## Known gaps
