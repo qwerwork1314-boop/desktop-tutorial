@@ -1,0 +1,90 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Analyze image with ${applicationName}": {
+      "localizations": {
+        "zh-Hant": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "用${applicationName}分析影像"
+            ]
+          }
+        }
+      }
+    },
+    "Ask ${applicationName}": {
+      "localizations": {
+        "zh-Hant": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "詢問${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Ask ${applicationName} a question": {
+      "localizations": {
+        "zh-Hant": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "問${applicationName}一個問題"
+            ]
+          }
+        }
+      }
+    },
+    "Ask ${applicationName} about my screen": {
+      "localizations": {
+        "zh-Hant": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "問${applicationName}我的畫面"
+            ]
+          }
+        }
+      }
+    },
+    "Start ${applicationName}": {
+      "localizations": {
+        "zh-Hant": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "啟動${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Stop ${applicationName}": {
+      "localizations": {
+        "zh-Hant": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "停止${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Talk to ${applicationName}": {
+      "localizations": {
+        "zh-Hant": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "跟${applicationName}說話"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -1,0 +1,4326 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ does not offer a realtime voice API. Choose Universal voice mode or an OpenAI-compatible realtime provider.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 未提供即時語音 API。請選擇通用語音模式，或相容 OpenAI 的即時供應商。"
+          }
+        }
+      }
+    },
+    "%@ is not set up for images. Turn on “Supports images” for it, or pick a vision model.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 未設定支援影像。請開啟「支援影像」，或選擇視覺模型。"
+          }
+        }
+      }
+    },
+    "%lld ms": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 毫秒"
+          }
+        }
+      }
+    },
+    "30 days": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 天"
+          }
+        }
+      }
+    },
+    "7 days": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 天"
+          }
+        }
+      }
+    },
+    "90 days": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "90 天"
+          }
+        }
+      }
+    },
+    "API key": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API 金鑰"
+          }
+        }
+      }
+    },
+    "API usage": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API 用量"
+          }
+        }
+      }
+    },
+    "About": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關於"
+          }
+        }
+      }
+    },
+    "About Omni": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關於 Omni"
+          }
+        }
+      }
+    },
+    "Action Button": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "動作按鈕"
+          }
+        }
+      }
+    },
+    "Action Button & controls": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "動作按鈕與控制項"
+          }
+        }
+      }
+    },
+    "Action Button (recommended)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "動作按鈕（建議）"
+          }
+        }
+      }
+    },
+    "Actions": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "動作"
+          }
+        }
+      }
+    },
+    "Activation": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "啟動方式"
+          }
+        }
+      }
+    },
+    "Activity": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "活動"
+          }
+        }
+      }
+    },
+    "Add": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入"
+          }
+        }
+      }
+    },
+    "Add an AI model": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入 AI 模型"
+          }
+        }
+      }
+    },
+    "Add app": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入 App"
+          }
+        }
+      }
+    },
+    "Add header": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入標頭"
+          }
+        }
+      }
+    },
+    "Add provider": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入供應商"
+          }
+        }
+      }
+    },
+    "Add the AI provider you have an API key for. Any text model can be used for voice; realtime voice needs an OpenAI-compatible realtime model.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入你擁有 API 金鑰的 AI 供應商。任何文字模型都能用於語音；即時語音需要相容 OpenAI 的即時模型。"
+          }
+        }
+      }
+    },
+    "Add “Start Omni” or “Stop Omni”. The same controls work on the Lock Screen.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入「啟動 Omni」或「停止 Omni」。同樣的控制項也能放在鎖定畫面。"
+          }
+        }
+      }
+    },
+    "Alarm": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鬧鐘"
+          }
+        }
+      }
+    },
+    "Alarms": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鬧鐘"
+          }
+        }
+      }
+    },
+    "Alarms & timers": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鬧鐘與計時器"
+          }
+        }
+      }
+    },
+    "Allow": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許"
+          }
+        }
+      }
+    },
+    "Allow Live Activities": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許即時動態"
+          }
+        }
+      }
+    },
+    "Allow speech recognition": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許語音辨識"
+          }
+        }
+      }
+    },
+    "Allow the microphone": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許使用麥克風"
+          }
+        }
+      }
+    },
+    "Allowed": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已允許"
+          }
+        }
+      }
+    },
+    "Always ask": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每次詢問"
+          }
+        }
+      }
+    },
+    "Analyze Image": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分析影像"
+          }
+        }
+      }
+    },
+    "Analyze Image with Omni": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用 Omni 分析影像"
+          }
+        }
+      }
+    },
+    "Any result": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任何結果"
+          }
+        }
+      }
+    },
+    "Any server that implements the OpenAI Chat Completions API (gateways, LiteLLM, vLLM, LM Studio …). https is required except on your local network.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任何實作 OpenAI Chat Completions API 的伺服器（閘道、LiteLLM、vLLM、LM Studio 等）。除區域網路外必須使用 https。"
+          }
+        }
+      }
+    },
+    "Any text model works for voice: Omni transcribes your speech on device and speaks the reply.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任何文字模型都能用於語音：Omni 會在裝置上轉錄你的語音，並說出回覆。"
+          }
+        }
+      }
+    },
+    "Apple voices (on device)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple 語音（裝置上）"
+          }
+        }
+      }
+    },
+    "Approved by you": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已由你核准"
+          }
+        }
+      }
+    },
+    "Apps": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App"
+          }
+        }
+      }
+    },
+    "Apps Omni can open": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omni 可開啟的 App"
+          }
+        }
+      }
+    },
+    "Ask Omni": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詢問 Omni"
+          }
+        }
+      }
+    },
+    "Ask about your screen": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詢問畫面內容"
+          }
+        }
+      }
+    },
+    "Ask anything, or tell Omni what to do.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "問任何問題，或告訴 Omni 要做什麼。"
+          }
+        }
+      }
+    },
+    "Ask before running": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "執行前詢問"
+          }
+        }
+      }
+    },
+    "Ask every time": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每次詢問"
+          }
+        }
+      }
+    },
+    "Assign it to the Action Button or to Back Tap (Settings › Accessibility › Touch › Back Tap).": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將它指定給動作按鈕或背面輕點（設定 › 輔助使用 › 觸控 › 背面輕點）。"
+          }
+        }
+      }
+    },
+    "Assistant": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "助理"
+          }
+        }
+      }
+    },
+    "Attach images": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "附加影像"
+          }
+        }
+      }
+    },
+    "Audio could not resume after the interruption.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中斷後無法恢復音訊。"
+          }
+        }
+      }
+    },
+    "Audio session active": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音訊工作階段已啟用"
+          }
+        }
+      }
+    },
+    "Aurora": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "極光"
+          }
+        }
+      }
+    },
+    "Automatic": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動"
+          }
+        }
+      }
+    },
+    "Available models": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可用模型"
+          }
+        }
+      }
+    },
+    "Background requests can set timers and alarms, manage reminders and calendars, and control music. Calls, messages, opening apps, Home and Shortcut tools need the voice session.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背景請求可以設定計時器與鬧鐘、管理提醒事項與行事曆，以及控制音樂。打電話、傳訊息、開啟 App、家庭與捷徑工具需要語音對話。"
+          }
+        }
+      }
+    },
+    "Base URL": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "基礎 URL"
+          }
+        }
+      }
+    },
+    "Before reading personal data": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "讀取個人資料前"
+          }
+        }
+      }
+    },
+    "Best available": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最佳可用"
+          }
+        }
+      }
+    },
+    "Beta": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beta"
+          }
+        }
+      }
+    },
+    "Blocked": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已封鎖"
+          }
+        }
+      }
+    },
+    "Bluetooth on/off": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "藍牙開關"
+          }
+        }
+      }
+    },
+    "Brightness": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亮度"
+          }
+        }
+      }
+    },
+    "Build": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建置版本"
+          }
+        }
+      }
+    },
+    "Calendar": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "行事曆"
+          }
+        }
+      }
+    },
+    "Calendar event": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "行事曆活動"
+          }
+        }
+      }
+    },
+    "Calendars": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "行事曆"
+          }
+        }
+      }
+    },
+    "Call": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話"
+          }
+        }
+      }
+    },
+    "Calls, deleting events, unlocking doors and other sensitive actions always ask first.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打電話、刪除活動、解鎖門鎖等敏感動作一律會先詢問。"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        }
+      }
+    },
+    "Cancel alarm": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消鬧鐘"
+          }
+        }
+      }
+    },
+    "Chat": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聊天"
+          }
+        }
+      }
+    },
+    "Check result": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檢查結果"
+          }
+        }
+      }
+    },
+    "Chinese voice": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中文語音"
+          }
+        }
+      }
+    },
+    "Chinese, Traditional (Hong Kong)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繁體中文（香港）"
+          }
+        }
+      }
+    },
+    "Chinese, Traditional (Taiwan)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繁體中文（台灣）"
+          }
+        }
+      }
+    },
+    "Clear measurements": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除測量資料"
+          }
+        }
+      }
+    },
+    "Close": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉"
+          }
+        }
+      }
+    },
+    "Cold start (%lld samples)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冷啟動（%lld 個樣本）"
+          }
+        }
+      }
+    },
+    "Complete reminder": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成提醒事項"
+          }
+        }
+      }
+    },
+    "Confirmation": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認"
+          }
+        }
+      }
+    },
+    "Connected in %lld ms (measured now). Reply: %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已連線，耗時 %1$lld 毫秒（剛剛實測）。回覆：%2$@"
+          }
+        }
+      }
+    },
+    "Contacts": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聯絡人"
+          }
+        }
+      }
+    },
+    "Contains text": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "包含文字"
+          }
+        }
+      }
+    },
+    "Continue": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繼續"
+          }
+        }
+      }
+    },
+    "Control Center & Lock Screen": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "控制中心與鎖定畫面"
+          }
+        }
+      }
+    },
+    "Control accessories and scenes": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "控制配件與場景"
+          }
+        }
+      }
+    },
+    "Conversation": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "對話"
+          }
+        }
+      }
+    },
+    "Copy": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷貝"
+          }
+        }
+      }
+    },
+    "Core": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "核心"
+          }
+        }
+      }
+    },
+    "Create a shortcut: Take Screenshot → Analyze Image with Omni.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建立捷徑：截圖 → 用 Omni 分析影像。"
+          }
+        }
+      }
+    },
+    "Create and read events": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建立與讀取活動"
+          }
+        }
+      }
+    },
+    "Create and read reminders": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建立與讀取提醒事項"
+          }
+        }
+      }
+    },
+    "Current (GA)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前版本（GA）"
+          }
+        }
+      }
+    },
+    "Custom headers": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自訂標頭"
+          }
+        }
+      }
+    },
+    "Custom instructions": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自訂指示"
+          }
+        }
+      }
+    },
+    "Custom temperature": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自訂溫度"
+          }
+        }
+      }
+    },
+    "Declined": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已拒絕"
+          }
+        }
+      }
+    },
+    "Default": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "預設"
+          }
+        }
+      }
+    },
+    "Default models": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "預設模型"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除"
+          }
+        }
+      }
+    },
+    "Delete all conversations and the activity log?": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要刪除所有對話與活動記錄嗎？"
+          }
+        }
+      }
+    },
+    "Delete all history": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除所有記錄"
+          }
+        }
+      }
+    },
+    "Delete event": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除活動"
+          }
+        }
+      }
+    },
+    "Delete usage statistics": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除用量統計"
+          }
+        }
+      }
+    },
+    "Describe my screen": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "描述我的畫面"
+          }
+        }
+      }
+    },
+    "Describe this image.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "描述這張影像。"
+          }
+        }
+      }
+    },
+    "Destructive": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "破壞性"
+          }
+        }
+      }
+    },
+    "Destructive and financial actions always ask first. “Automatic” asks for sensitive actions, and for any non-trivial action after Omni has read content from outside sources.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "破壞性與金融相關動作一律先詢問。「自動」會在敏感動作前詢問，並在 Omni 讀取外部內容後，對任何重要動作進行詢問。"
+          }
+        }
+      }
+    },
+    "Device actions": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "裝置動作"
+          }
+        }
+      }
+    },
+    "Device status": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "裝置狀態"
+          }
+        }
+      }
+    },
+    "Discover models": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜尋模型"
+          }
+        }
+      }
+    },
+    "Don't allow": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不允許"
+          }
+        }
+      }
+    },
+    "Don't ask": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不詢問"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
+        }
+      }
+    },
+    "Done.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成。"
+          }
+        }
+      }
+    },
+    "Dynamic Island": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "動態島"
+          }
+        }
+      }
+    },
+    "Dynamic Island and Lock Screen": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "動態島與鎖定畫面"
+          }
+        }
+      }
+    },
+    "Email": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "郵件"
+          }
+        }
+      }
+    },
+    "Ember": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "餘燼"
+          }
+        }
+      }
+    },
+    "Enabled": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已啟用"
+          }
+        }
+      }
+    },
+    "End of speech → first spoken word (median)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "說完話 → 第一個語音字詞（中位數）"
+          }
+        }
+      }
+    },
+    "End of turn after %lld ms of silence": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "靜音 %lld 毫秒後結束發言"
+          }
+        }
+      }
+    },
+    "End of your speech": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你說完話"
+          }
+        }
+      }
+    },
+    "English (United States)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "英文（美國）"
+          }
+        }
+      }
+    },
+    "English voice": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "英文語音"
+          }
+        }
+      }
+    },
+    "Enhanced": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "增強"
+          }
+        }
+      }
+    },
+    "Enter the exact model ID from your provider, or tap the list button to load the models your key can use.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輸入供應商提供的確切模型 ID，或點一下清單按鈕載入你的金鑰可使用的模型。"
+          }
+        }
+      }
+    },
+    "Enter your provider's current prices to estimate cost. A monthly budget needs prices to be enforced. Omni blocks requests once a limit is reached.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輸入供應商目前的價格以估算費用。每月預算需要價格才能生效。達到上限後 Omni 會阻擋請求。"
+          }
+        }
+      }
+    },
+    "Erase all settings and API keys?": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要清除所有設定與 API 金鑰嗎？"
+          }
+        }
+      }
+    },
+    "Estimated cost this month": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本月估計費用"
+          }
+        }
+      }
+    },
+    "Every action Omni takes on your device is logged here with its result.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omni 在你裝置上執行的每個動作都會連同結果記錄在這裡。"
+          }
+        }
+      }
+    },
+    "Expected": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "預期內容"
+          }
+        }
+      }
+    },
+    "Failed": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失敗"
+          }
+        }
+      }
+    },
+    "Financial": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "金融"
+          }
+        }
+      }
+    },
+    "Find numbers and addresses": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尋找電話與地址"
+          }
+        }
+      }
+    },
+    "Finish setting up": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成設定"
+          }
+        }
+      }
+    },
+    "First model token": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第一個模型字元"
+          }
+        }
+      }
+    },
+    "First spoken audio": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第一段語音"
+          }
+        }
+      }
+    },
+    "First transcript": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第一段轉錄"
+          }
+        }
+      }
+    },
+    "Focus": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "專注模式"
+          }
+        }
+      }
+    },
+    "For API gateways, organization or project IDs. Authorization headers are managed by Omni.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用於 API 閘道、組織或專案 ID。授權標頭由 Omni 管理。"
+          }
+        }
+      }
+    },
+    "Forever": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "永久"
+          }
+        }
+      }
+    },
+    "Generation": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生成"
+          }
+        }
+      }
+    },
+    "Get Dictionary from Shortcut Input → Get Dictionary Value “on” → If true: Set Bluetooth On, otherwise Off → Text “done” → Stop and Output.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從捷徑輸入取得字典 → 取得字典值「on」→ 如果為 true：開啟藍牙，否則關閉 → 文字「done」→ 停止並輸出。"
+          }
+        }
+      }
+    },
+    "Get Dictionary from Shortcut Input → Get Dictionary Value “on” → If value is true: Set Wi-Fi On, otherwise Set Wi-Fi Off → Text “done” → Stop and Output.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從捷徑輸入取得字典 → 取得字典值「on」→ 如果值為 true：開啟 Wi-Fi，否則關閉 Wi-Fi → 文字「done」→ 停止並輸出。"
+          }
+        }
+      }
+    },
+    "Get Dictionary from Shortcut Input → Get Dictionary Value “percent” → Calculate value ÷ 100 → Set Volume to result → Text “done” → Stop and Output.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從捷徑輸入取得字典 → 取得字典值「percent」→ 計算 值 ÷ 100 → 將音量設為結果 → 文字「done」→ 停止並輸出。"
+          }
+        }
+      }
+    },
+    "Get Dictionary from Shortcut Input → If “connect” is true: Set VPN (your VPN) Connect, otherwise Disconnect → Text “done” → Stop and Output.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從捷徑輸入取得字典 → 如果「connect」為 true：設定 VPN（你的 VPN）連線，否則中斷連線 → 文字「done」→ 停止並輸出。"
+          }
+        }
+      }
+    },
+    "Get Dictionary from Shortcut Input → If “on” is true: Set Focus (choose Do Not Disturb or use a Choose from Menu on “focus”) On, otherwise Off → Text “done” → Stop and Output.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從捷徑輸入取得字典 → 如果「on」為 true：開啟專注模式（選擇「勿擾模式」，或依「focus」使用「從選單中選擇」），否則關閉 → 文字「done」→ 停止並輸出。"
+          }
+        }
+      }
+    },
+    "Get Dictionary from Shortcut Input → If “on” is true: Set Low Power Mode On, otherwise Off → Text “done” → Stop and Output.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從捷徑輸入取得字典 → 如果「on」為 true：開啟低耗電模式，否則關閉 → 文字「done」→ 停止並輸出。"
+          }
+        }
+      }
+    },
+    "Get an API key": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取得 API 金鑰"
+          }
+        }
+      }
+    },
+    "Graphite": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石墨"
+          }
+        }
+      }
+    },
+    "Handed off": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已轉交"
+          }
+        }
+      }
+    },
+    "Haptic feedback": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "觸覺回饋"
+          }
+        }
+      }
+    },
+    "Header name": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "標頭名稱"
+          }
+        }
+      }
+    },
+    "High": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高"
+          }
+        }
+      }
+    },
+    "History": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記錄"
+          }
+        }
+      }
+    },
+    "History is off. Turn it on in Settings › Privacy.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記錄已關閉。請在「設定 › 隱私權」中開啟。"
+          }
+        }
+      }
+    },
+    "History stays on this iPhone. Your requests are sent only to the AI providers you configure.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記錄只會保存在這部 iPhone。你的請求只會傳送給你設定的 AI 供應商。"
+          }
+        }
+      }
+    },
+    "Home": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "家庭"
+          }
+        }
+      }
+    },
+    "Home control": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "家庭控制"
+          }
+        }
+      }
+    },
+    "How Omni differs from Siri": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omni 與 Siri 的差異"
+          }
+        }
+      }
+    },
+    "I couldn't finish that within the step limit.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我無法在步驟上限內完成這件事。"
+          }
+        }
+      }
+    },
+    "Image": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "影像"
+          }
+        }
+      }
+    },
+    "Input price per 1M tokens (USD)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每百萬輸入字元價格（美元）"
+          }
+        }
+      }
+    },
+    "Input schema (JSON Schema)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輸入結構（JSON Schema）"
+          }
+        }
+      }
+    },
+    "Input tokens this month": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本月輸入字元"
+          }
+        }
+      }
+    },
+    "Intent received": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收到意圖"
+          }
+        }
+      }
+    },
+    "Interrupt by speaking": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "說話即可打斷"
+          }
+        }
+      }
+    },
+    "Invalid input": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輸入無效"
+          }
+        }
+      }
+    },
+    "JSON schema": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JSON 結構"
+          }
+        }
+      }
+    },
+    "Keep history": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留記錄"
+          }
+        }
+      }
+    },
+    "Keep listening after replies": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回覆後繼續聆聽"
+          }
+        }
+      }
+    },
+    "Keep result visible": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結果顯示時間"
+          }
+        }
+      }
+    },
+    "Language": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語言"
+          }
+        }
+      }
+    },
+    "Limited": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有限制"
+          }
+        }
+      }
+    },
+    "Listening": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聆聽中"
+          }
+        }
+      }
+    },
+    "Listening %lld ms": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聆聽 %lld 毫秒"
+          }
+        }
+      }
+    },
+    "Listening…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聆聽中…"
+          }
+        }
+      }
+    },
+    "Live Activities": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即時動態"
+          }
+        }
+      }
+    },
+    "Live Activity started": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即時動態已啟動"
+          }
+        }
+      }
+    },
+    "Log action details": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記錄動作詳細資料"
+          }
+        }
+      }
+    },
+    "Longest voice session": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最長語音對話"
+          }
+        }
+      }
+    },
+    "Low": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "低"
+          }
+        }
+      }
+    },
+    "Low Power Mode": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "低耗電模式"
+          }
+        }
+      }
+    },
+    "Matches pattern": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "符合樣式"
+          }
+        }
+      }
+    },
+    "Max output tokens": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最大輸出字元"
+          }
+        }
+      }
+    },
+    "Max requests per day": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每日最多請求"
+          }
+        }
+      }
+    },
+    "Media & Apple Music": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "媒體與 Apple Music"
+          }
+        }
+      }
+    },
+    "Medium": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中"
+          }
+        }
+      }
+    },
+    "Message": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "訊息"
+          }
+        }
+      }
+    },
+    "Message Omni": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "傳訊息給 Omni"
+          }
+        }
+      }
+    },
+    "Mic off after silence": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "靜音後關閉麥克風"
+          }
+        }
+      }
+    },
+    "Mic on": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麥克風開啟"
+          }
+        }
+      }
+    },
+    "Microphone": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麥克風"
+          }
+        }
+      }
+    },
+    "Microphone access is off. Allow it in Settings › Apps › Omni › Microphone, or type your request instead.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麥克風權限已關閉。請在「設定 › App › Omni › 麥克風」中允許，或改用輸入文字。"
+          }
+        }
+      }
+    },
+    "Microphone is on": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麥克風已開啟"
+          }
+        }
+      }
+    },
+    "Microphone off": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麥克風已關閉"
+          }
+        }
+      }
+    },
+    "Microphone off after inactivity": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閒置後麥克風已關閉"
+          }
+        }
+      }
+    },
+    "Microphone on": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麥克風已開啟"
+          }
+        }
+      }
+    },
+    "Microphone ready": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麥克風就緒"
+          }
+        }
+      }
+    },
+    "Minimal": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最低"
+          }
+        }
+      }
+    },
+    "Mode": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模式"
+          }
+        }
+      }
+    },
+    "Model": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模型"
+          }
+        }
+      }
+    },
+    "Model ID": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模型 ID"
+          }
+        }
+      }
+    },
+    "Models & providers": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模型與供應商"
+          }
+        }
+      }
+    },
+    "Monthly budget (USD)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每月預算（美元）"
+          }
+        }
+      }
+    },
+    "Music": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音樂"
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名稱"
+          }
+        }
+      }
+    },
+    "Needed for voice sessions": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音對話需要"
+          }
+        }
+      }
+    },
+    "Needs Omni open": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要開啟 Omni"
+          }
+        }
+      }
+    },
+    "Needs approval": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要核准"
+          }
+        }
+      }
+    },
+    "Never ask": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "永不詢問"
+          }
+        }
+      }
+    },
+    "New Shortcut tool": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增捷徑工具"
+          }
+        }
+      }
+    },
+    "New conversation": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新對話"
+          }
+        }
+      }
+    },
+    "New provider": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增供應商"
+          }
+        }
+      }
+    },
+    "No actions yet": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚無動作"
+          }
+        }
+      }
+    },
+    "No conversations yet": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚無對話"
+          }
+        }
+      }
+    },
+    "No measurements yet": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚無測量資料"
+          }
+        }
+      }
+    },
+    "No model is set up for %@. Add a provider in Settings › Models.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未為「%@」設定模型。請在「設定 › 模型」新增供應商。"
+          }
+        }
+      }
+    },
+    "No usage yet": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚無用量"
+          }
+        }
+      }
+    },
+    "Not asked": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未詢問"
+          }
+        }
+      }
+    },
+    "Not empty": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "非空白"
+          }
+        }
+      }
+    },
+    "Not included in this build.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此版本未包含。"
+          }
+        }
+      }
+    },
+    "Not set": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未設定"
+          }
+        }
+      }
+    },
+    "Ocean": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "海洋"
+          }
+        }
+      }
+    },
+    "Off": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉"
+          }
+        }
+      }
+    },
+    "Ollama runs on a computer in your network. Use its address, e.g. http://192.168.1.20:11434/v1, and start Ollama with OLLAMA_HOST=0.0.0.0.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ollama 在你網路中的電腦上執行。請使用它的位址，例如 http://192.168.1.20:11434/v1，並以 OLLAMA_HOST=0.0.0.0 啟動 Ollama。"
+          }
+        }
+      }
+    },
+    "Omni answers in the background and shows progress in the Dynamic Island; Siri or Shortcuts reads the reply.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omni 會在背景回答並在動態島顯示進度；Siri 或捷徑會念出回覆。"
+          }
+        }
+      }
+    },
+    "Omni asks for each permission the first time an action needs it. To change a permission you already answered, open iOS Settings.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omni 會在動作第一次需要時要求各項權限。若要更改已回覆的權限，請開啟 iOS 設定。"
+          }
+        }
+      }
+    },
+    "Omni can open only the apps listed here, by their URL scheme. App makers can change their schemes; if an app does not open, check its developer's documentation.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omni 只能透過 URL 配置開啟此處列出的 App。開發者可能更改配置；若 App 無法開啟，請參考其開發者的說明文件。"
+          }
+        }
+      }
+    },
+    "Omni cannot replace Siri's own interface, listen for a wake word while closed, force the Dynamic Island to expand, or draw over other apps. It uses only the public iOS features above.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omni 無法取代 Siri 本身的介面、在關閉時聆聽喚醒詞、強制展開動態島，或覆蓋在其他 App 上。它只使用上述公開的 iOS 功能。"
+          }
+        }
+      }
+    },
+    "Omni is a regular App Store-style app. It starts from the Action Button, controls, Shortcuts or Siri, shows its state in the Dynamic Island and acts through public iOS frameworks and your Shortcuts. It cannot listen for a wake word while closed, replace Siri's system interface, or change settings that iOS reserves for Siri and Shortcuts.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omni 是一般的 App。它可從動作按鈕、控制項、捷徑或 Siri 啟動，在動態島顯示狀態，並透過公開的 iOS 框架與你的捷徑執行動作。它無法在關閉時聆聽喚醒詞、取代 Siri 的系統介面，或更改 iOS 保留給 Siri 與捷徑的設定。"
+          }
+        }
+      }
+    },
+    "Omni reports success only when the Shortcut's output passes this check.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只有在捷徑的輸出通過此檢查時，Omni 才會回報成功。"
+          }
+        }
+      }
+    },
+    "On-device recognition is not available for this language on this iPhone; Apple's server recognition is used.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這部 iPhone 不支援此語言的裝置上辨識；將使用 Apple 伺服器辨識。"
+          }
+        }
+      }
+    },
+    "Open": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟"
+          }
+        }
+      }
+    },
+    "Open Control Center, tap +, then Add a Control › Omni.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打開控制中心，點一下＋，然後選擇「加入控制項 › Omni」。"
+          }
+        }
+      }
+    },
+    "Open Omni": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟 Omni"
+          }
+        }
+      }
+    },
+    "Open app": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟 App"
+          }
+        }
+      }
+    },
+    "Open iOS Settings for Omni": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟 Omni 的 iOS 設定"
+          }
+        }
+      }
+    },
+    "Open text chat": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟文字聊天"
+          }
+        }
+      }
+    },
+    "Open the iOS Settings app › Action Button.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打開 iOS「設定」App › 動作按鈕。"
+          }
+        }
+      }
+    },
+    "Open web page": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟網頁"
+          }
+        }
+      }
+    },
+    "Opens Omni in voice or text mode.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以語音或文字模式開啟 Omni。"
+          }
+        }
+      }
+    },
+    "Optional. Leave empty to use Apple's on-device voices.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選填。留空則使用 Apple 裝置上的語音。"
+          }
+        }
+      }
+    },
+    "Optional. Needs a provider that implements the OpenAI Realtime protocol.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選填。需要實作 OpenAI Realtime 協定的供應商。"
+          }
+        }
+      }
+    },
+    "Output price per 1M tokens (USD)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每百萬輸出字元價格（美元）"
+          }
+        }
+      }
+    },
+    "Output tokens this month": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本月輸出字元"
+          }
+        }
+      }
+    },
+    "Paused": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已暫停"
+          }
+        }
+      }
+    },
+    "Performance": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "效能"
+          }
+        }
+      }
+    },
+    "Permissions": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "權限"
+          }
+        }
+      }
+    },
+    "Permissions it uses (comma separated)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用的權限（以逗號分隔）"
+          }
+        }
+      }
+    },
+    "Personal data": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "個人資料"
+          }
+        }
+      }
+    },
+    "Play music": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放音樂"
+          }
+        }
+      }
+    },
+    "Play sample": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放範例"
+          }
+        }
+      }
+    },
+    "Play songs from your library": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放資料庫中的歌曲"
+          }
+        }
+      }
+    },
+    "Please say yes or no.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請說「是」或「不要」。"
+          }
+        }
+      }
+    },
+    "Prefer on-device recognition": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "優先使用裝置上辨識"
+          }
+        }
+      }
+    },
+    "Premium": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高品質"
+          }
+        }
+      }
+    },
+    "Press and hold the Action Button: Omni opens straight into listening and appears in the Dynamic Island.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住動作按鈕：Omni 會直接開始聆聽並顯示在動態島。"
+          }
+        }
+      }
+    },
+    "Press it again to stop. You can also tap Stop in the Dynamic Island or on the Lock Screen.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再按一次即可停止。你也可以在動態島或鎖定畫面點一下「停止」。"
+          }
+        }
+      }
+    },
+    "Pressing and holding the side button opens Siri. Apple lets a third-party voice assistant replace that only in some regions and only for apps with a special Apple entitlement. Omni has an optional “SideButton” build for that case; the standard build does not need it.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住側邊按鈕會開啟 Siri。Apple 只在部分地區、且只允許擁有特殊 Apple 授權的 App 以第三方語音助理取代此功能。Omni 為此提供選用的「SideButton」版本；標準版本不需要。"
+          }
+        }
+      }
+    },
+    "Preview": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "預覽"
+          }
+        }
+      }
+    },
+    "Privacy": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隱私權"
+          }
+        }
+      }
+    },
+    "Privacy & data": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隱私權與資料"
+          }
+        }
+      }
+    },
+    "Provider": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "供應商"
+          }
+        }
+      }
+    },
+    "Provider default": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "供應商預設"
+          }
+        }
+      }
+    },
+    "Provider voice (network)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "供應商語音（網路）"
+          }
+        }
+      }
+    },
+    "Question": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "問題"
+          }
+        }
+      }
+    },
+    "Quick requests without opening Omni": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不開啟 Omni 的快速請求"
+          }
+        }
+      }
+    },
+    "Realtime": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即時"
+          }
+        }
+      }
+    },
+    "Realtime & speech": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即時與語音"
+          }
+        }
+      }
+    },
+    "Realtime protocol": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即時協定"
+          }
+        }
+      }
+    },
+    "Realtime voice": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即時語音"
+          }
+        }
+      }
+    },
+    "Realtime voice is not set up; using Universal voice mode.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未設定即時語音；改用通用語音模式。"
+          }
+        }
+      }
+    },
+    "Reasoning effort": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "推理強度"
+          }
+        }
+      }
+    },
+    "Recent activations": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近啟動"
+          }
+        }
+      }
+    },
+    "Register Apple Shortcuts as actions Omni may run. Each one receives the model's input as JSON text and must end with “Stop and Output”. Only registered Shortcuts can run.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將 Apple 捷徑註冊為 Omni 可執行的動作。每個捷徑會以 JSON 文字接收模型的輸入，且必須以「停止並輸出」結束。只有已註冊的捷徑可以執行。"
+          }
+        }
+      }
+    },
+    "Reminder": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提醒事項"
+          }
+        }
+      }
+    },
+    "Reminders": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提醒事項"
+          }
+        }
+      }
+    },
+    "Replies are spoken in American English by default; Chinese replies use the Chinese voice. Download higher-quality voices in iOS Settings › Accessibility › Spoken Content › Voices.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回覆預設以美式英文朗讀；中文回覆使用中文語音。可在 iOS「設定 › 輔助使用 › 語音內容 › 聲音」下載更高品質的語音。"
+          }
+        }
+      }
+    },
+    "Request": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請求"
+          }
+        }
+      }
+    },
+    "Request sent": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請求已送出"
+          }
+        }
+      }
+    },
+    "Requests go directly from your iPhone to the AI providers you configure, using your own API keys. Omni has no server of its own.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請求會使用你自己的 API 金鑰，直接從你的 iPhone 傳送到你設定的 AI 供應商。Omni 沒有自己的伺服器。"
+          }
+        }
+      }
+    },
+    "Requests this month": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本月請求"
+          }
+        }
+      }
+    },
+    "Requests today": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日請求"
+          }
+        }
+      }
+    },
+    "Reset": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重置"
+          }
+        }
+      }
+    },
+    "Reset Omni (settings and API keys)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重置 Omni（設定與 API 金鑰）"
+          }
+        }
+      }
+    },
+    "Result validation": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結果驗證"
+          }
+        }
+      }
+    },
+    "Risk": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "風險"
+          }
+        }
+      }
+    },
+    "Run test": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "執行測試"
+          }
+        }
+      }
+    },
+    "Runs “Ask Omni” from Shortcuts, Siri and the Action Button without opening the app.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從捷徑、Siri 與動作按鈕執行「詢問 Omni」，不需開啟 App。"
+          }
+        }
+      }
+    },
+    "Safe": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全"
+          }
+        }
+      }
+    },
+    "Safety": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全性"
+          }
+        }
+      }
+    },
+    "Save": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "儲存"
+          }
+        }
+      }
+    },
+    "Save conversation history": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "儲存對話記錄"
+          }
+        }
+      }
+    },
+    "Saved — enter to replace": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已儲存 — 輸入以取代"
+          }
+        }
+      }
+    },
+    "Scene": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "場景"
+          }
+        }
+      }
+    },
+    "Scheduled by Omni": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由 Omni 排程"
+          }
+        }
+      }
+    },
+    "Secret (store in Keychain)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "機密（儲存在鑰匙圈）"
+          }
+        }
+      }
+    },
+    "Secret value": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "機密值"
+          }
+        }
+      }
+    },
+    "Send": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "傳送"
+          }
+        }
+      }
+    },
+    "Sends a request to your Omni assistant and returns its answer. Shows progress in the Dynamic Island.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將請求傳送給你的 Omni 助理並回傳答案。在動態島顯示進度。"
+          }
+        }
+      }
+    },
+    "Sends an image (such as a screenshot) and a question to your Omni vision model and returns the answer.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將影像（例如截圖）與問題傳送給你的 Omni 視覺模型並回傳答案。"
+          }
+        }
+      }
+    },
+    "Sensitive": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "敏感"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定"
+          }
+        }
+      }
+    },
+    "Settings › Models": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定 › 模型"
+          }
+        }
+      }
+    },
+    "Shortcut name (exactly as in Shortcuts)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "捷徑名稱（與捷徑 App 中完全相同）"
+          }
+        }
+      }
+    },
+    "Shortcut tool": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "捷徑工具"
+          }
+        }
+      }
+    },
+    "Shortcut tools": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "捷徑工具"
+          }
+        }
+      }
+    },
+    "Shortcuts & Siri requests": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "捷徑與 Siri 請求"
+          }
+        }
+      }
+    },
+    "Should I go ahead?": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要我繼續嗎？"
+          }
+        }
+      }
+    },
+    "Show model name": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示模型名稱"
+          }
+        }
+      }
+    },
+    "Show what you said and Omni's reply": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示你說的話與 Omni 的回覆"
+          }
+        }
+      }
+    },
+    "Shows Omni in the Dynamic Island": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在動態島顯示 Omni"
+          }
+        }
+      }
+    },
+    "Side button": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "側邊按鈕"
+          }
+        }
+      }
+    },
+    "Something went wrong": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "發生錯誤"
+          }
+        }
+      }
+    },
+    "Sorry, something went wrong: %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "抱歉，發生錯誤：%@"
+          }
+        }
+      }
+    },
+    "Speaking": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "說話中"
+          }
+        }
+      }
+    },
+    "Speaking rate": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語速"
+          }
+        }
+      }
+    },
+    "Speech detected": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "偵測到語音"
+          }
+        }
+      }
+    },
+    "Speech engine": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音引擎"
+          }
+        }
+      }
+    },
+    "Speech output": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音輸出"
+          }
+        }
+      }
+    },
+    "Speech recognition": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音辨識"
+          }
+        }
+      }
+    },
+    "Speech recognition for %@ is not available right now.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前無法使用 %@ 語音辨識。"
+          }
+        }
+      }
+    },
+    "Speech recognition is off. Allow it in Settings › Apps › Omni, or type your request instead.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音辨識已關閉。請在「設定 › App › Omni」中允許，或改用輸入文字。"
+          }
+        }
+      }
+    },
+    "Speech recognition stopped: %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音辨識已停止：%@"
+          }
+        }
+      }
+    },
+    "Spending limits": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "花費上限"
+          }
+        }
+      }
+    },
+    "Standard": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "標準"
+          }
+        }
+      }
+    },
+    "Start Omni": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "啟動 Omni"
+          }
+        }
+      }
+    },
+    "Start listening": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始聆聽"
+          }
+        }
+      }
+    },
+    "Start voice session": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始語音對話"
+          }
+        }
+      }
+    },
+    "Starting": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "啟動中"
+          }
+        }
+      }
+    },
+    "Starts a hands-free voice session with Omni and shows it in the Dynamic Island.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始與 Omni 的免手持語音對話，並顯示在動態島。"
+          }
+        }
+      }
+    },
+    "Starts a short demo Live Activity that steps through Omni's states. Long-press it in the Dynamic Island to see the expanded view. iOS decides when the island expands; apps cannot force it open.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "啟動一段簡短的示範即時動態，依序展示 Omni 的各種狀態。在動態島長按即可查看展開畫面。動態島何時展開由 iOS 決定，App 無法強制展開。"
+          }
+        }
+      }
+    },
+    "Step %lld of %lld": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %1$lld 步，共 %2$lld 步"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止"
+          }
+        }
+      }
+    },
+    "Stop Omni": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止 Omni"
+          }
+        }
+      }
+    },
+    "Stopped": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已停止"
+          }
+        }
+      }
+    },
+    "Stopped after reaching the step limit.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已達步驟上限而停止。"
+          }
+        }
+      }
+    },
+    "Stopped.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已停止。"
+          }
+        }
+      }
+    },
+    "Stops the current Omni session, turns off the microphone and dismisses the Live Activity.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止目前的 Omni 對話、關閉麥克風並移除即時動態。"
+          }
+        }
+      }
+    },
+    "Stored in the iOS Keychain on this device only. Not included in backups.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只儲存在這部裝置的 iOS 鑰匙圈中，不會包含在備份裡。"
+          }
+        }
+      }
+    },
+    "Streaming": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "串流"
+          }
+        }
+      }
+    },
+    "Style": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "樣式"
+          }
+        }
+      }
+    },
+    "Succeeded": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成功"
+          }
+        }
+      }
+    },
+    "Supports images": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支援影像"
+          }
+        }
+      }
+    },
+    "Supports tools (device actions)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支援工具（裝置動作）"
+          }
+        }
+      }
+    },
+    "Swipe to “Controls” and choose Omni › Start Omni — or swipe to “Shortcut” and choose Omni › Start Omni.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑到「控制項」並選擇 Omni › 啟動 Omni，或滑到「捷徑」並選擇 Omni › 啟動 Omni。"
+          }
+        }
+      }
+    },
+    "Take Screenshot → Extract Text from Image → Stop and Output the text. (To send the image itself to a vision model, use the “Analyze Image with Omni” action instead.)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "截圖 → 從影像擷取文字 → 停止並輸出文字。（若要將影像本身傳送給視覺模型，請改用「用 Omni 分析影像」動作。）"
+          }
+        }
+      }
+    },
+    "Tap to talk": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點一下開始說話"
+          }
+        }
+      }
+    },
+    "Tell Omni about yourself and how to answer (for example your name, units, or tone). These instructions cannot turn off Omni's safety rules.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "告訴 Omni 關於你的資訊以及回答方式（例如你的名字、單位或語氣）。這些指示無法關閉 Omni 的安全規則。"
+          }
+        }
+      }
+    },
+    "Temperature": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "溫度"
+          }
+        }
+      }
+    },
+    "Templates": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "範本"
+          }
+        }
+      }
+    },
+    "Test": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "測試"
+          }
+        }
+      }
+    },
+    "Test connection": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "測試連線"
+          }
+        }
+      }
+    },
+    "Test input (JSON)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "測試輸入（JSON）"
+          }
+        }
+      }
+    },
+    "Text": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文字"
+          }
+        }
+      }
+    },
+    "Text chat": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文字聊天"
+          }
+        }
+      }
+    },
+    "The audio route changed and the microphone could not restart.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音訊路徑已變更，麥克風無法重新啟動。"
+          }
+        }
+      }
+    },
+    "The audio system was reset. Start Omni again.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音訊系統已重置。請重新啟動 Omni。"
+          }
+        }
+      }
+    },
+    "The image could not be read.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法讀取影像。"
+          }
+        }
+      }
+    },
+    "The input schema is not valid JSON.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輸入結構不是有效的 JSON。"
+          }
+        }
+      }
+    },
+    "The microphone could not start: %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麥克風無法啟動：%@"
+          }
+        }
+      }
+    },
+    "The microphone runs only during a visible voice session (with the orange indicator) and turns off automatically. Omni never listens in the background or for a wake word.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麥克風只會在可見的語音對話期間（顯示橘色指示燈）運作，並會自動關閉。Omni 絕不會在背景聆聽或等待喚醒詞。"
+          }
+        }
+      }
+    },
+    "The model's input is validated against this schema before the Shortcut runs.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "捷徑執行前，模型的輸入會依此結構驗證。"
+          }
+        }
+      }
+    },
+    "The provider returned no models. Enter the model ID manually.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "供應商未回傳任何模型。請手動輸入模型 ID。"
+          }
+        }
+      }
+    },
+    "The realtime connection closed.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即時連線已關閉。"
+          }
+        }
+      }
+    },
+    "The result schema is not valid JSON.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結果結構不是有效的 JSON。"
+          }
+        }
+      }
+    },
+    "The test input is not valid JSON.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "測試輸入不是有效的 JSON。"
+          }
+        }
+      }
+    },
+    "Theme": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主題"
+          }
+        }
+      }
+    },
+    "These numbers are measured on this iPhone during your own activations. Cold start = Omni was not running; warm start = Omni was already in memory. Times include how long you took to start speaking.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這些數字是在這部 iPhone 上你實際啟動時測得。冷啟動＝Omni 未在執行；暖啟動＝Omni 已在記憶體中。時間包含你開始說話前所花的時間。"
+          }
+        }
+      }
+    },
+    "Thinking": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "思考中"
+          }
+        }
+      }
+    },
+    "This build includes the Side Button assistant integration.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此版本包含側邊按鈕助理整合。"
+          }
+        }
+      }
+    },
+    "This model is not set up for images.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此模型未設定支援影像。"
+          }
+        }
+      }
+    },
+    "This request follows content from outside sources. Check it carefully.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此請求出現在讀取外部內容之後，請仔細確認。"
+          }
+        }
+      }
+    },
+    "Timed out": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "逾時"
+          }
+        }
+      }
+    },
+    "Timeout": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "逾時時間"
+          }
+        }
+      }
+    },
+    "Timer": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "計時器"
+          }
+        }
+      }
+    },
+    "Timers and alarms": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "計時器與鬧鐘"
+          }
+        }
+      }
+    },
+    "Token usage reported by your providers appears here.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "供應商回報的字元用量會顯示在這裡。"
+          }
+        }
+      }
+    },
+    "Tool identifier, e.g. set_wifi": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "工具識別碼，例如 set_wifi"
+          }
+        }
+      }
+    },
+    "Transcription model (optional)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轉錄模型（選填）"
+          }
+        }
+      }
+    },
+    "Try saying": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "試著說"
+          }
+        }
+      }
+    },
+    "Try “Remind me to call the dentist tomorrow at 10” or attach a screenshot and ask about it.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "試試「提醒我明天十點打電話給牙醫」，或附上截圖並詢問相關內容。"
+          }
+        }
+      }
+    },
+    "Turns your voice into text on device": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在裝置上將語音轉為文字"
+          }
+        }
+      }
+    },
+    "Type": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輸入"
+          }
+        }
+      }
+    },
+    "Type a request": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輸入請求"
+          }
+        }
+      }
+    },
+    "Type instead": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改用輸入"
+          }
+        }
+      }
+    },
+    "URL, e.g. myapp://": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "URL，例如 myapp://"
+          }
+        }
+      }
+    },
+    "Unavailable": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法使用"
+          }
+        }
+      }
+    },
+    "Universal": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通用"
+          }
+        }
+      }
+    },
+    "Universal voice mode": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通用語音模式"
+          }
+        }
+      }
+    },
+    "Unknown tool": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未知工具"
+          }
+        }
+      }
+    },
+    "Use “Ask Omni” in the Shortcuts app, Spotlight or Siri (“Ask Omni”).": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在捷徑 App、Spotlight 或 Siri 中使用「詢問 Omni」。"
+          }
+        }
+      }
+    },
+    "Used for typed conversations and image questions.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用於文字對話與影像提問。"
+          }
+        }
+      }
+    },
+    "Used when this profile is chosen for Realtime voice or Speech output. Use a voice name your provider documents.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "當此設定檔用於即時語音或語音輸出時使用。請使用供應商文件中列出的語音名稱。"
+          }
+        }
+      }
+    },
+    "VPN connect/disconnect": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN 連線／中斷"
+          }
+        }
+      }
+    },
+    "Value": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "值"
+          }
+        }
+      }
+    },
+    "Variant": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版本類型"
+          }
+        }
+      }
+    },
+    "Verified": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已驗證"
+          }
+        }
+      }
+    },
+    "Version": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版本"
+          }
+        }
+      }
+    },
+    "Voice": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音"
+          }
+        }
+      }
+    },
+    "Voice conversation": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音對話"
+          }
+        }
+      }
+    },
+    "Voice mode": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音模式"
+          }
+        }
+      }
+    },
+    "Voice name": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音名稱"
+          }
+        }
+      }
+    },
+    "Voice screen %lld ms": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音畫面 %lld 毫秒"
+          }
+        }
+      }
+    },
+    "Voice screen shown": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音畫面已顯示"
+          }
+        }
+      }
+    },
+    "Voice sessions": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音對話"
+          }
+        }
+      }
+    },
+    "Volume": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音量"
+          }
+        }
+      }
+    },
+    "Warm start (%lld samples)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暖啟動（%lld 個樣本）"
+          }
+        }
+      }
+    },
+    "Web search": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "網頁搜尋"
+          }
+        }
+      }
+    },
+    "What iOS does not allow": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 不允許的事項"
+          }
+        }
+      }
+    },
+    "What is in this image?": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這張影像裡有什麼？"
+          }
+        }
+      }
+    },
+    "What it does (shown to the model)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "功能說明（提供給模型）"
+          }
+        }
+      }
+    },
+    "Where Apple offers it, choose Omni in Settings › Apps › Side Button (or Settings › Siri). It needs the com.apple.developer.side-button-access.allow entitlement, which Apple grants per app, and is currently limited to certain regions (Japan). It does not work with free or sideloading signing.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Apple 提供此功能的地區，可在「設定 › App › 側邊按鈕」（或「設定 › Siri」）中選擇 Omni。這需要 Apple 逐一核發給 App 的 com.apple.developer.side-button-access.allow 授權，且目前僅限特定地區（日本）。免費簽署或側載簽署無法使用。"
+          }
+        }
+      }
+    },
+    "Wi-Fi on/off": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi-Fi 開關"
+          }
+        }
+      }
+    },
+    "Working": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "執行中"
+          }
+        }
+      }
+    },
+    "You": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你"
+          }
+        }
+      }
+    },
+    "You can also say “yes” or “no”.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你也可以說「是」或「不要」。"
+          }
+        }
+      }
+    },
+    "Your 10-minute timer is running.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的 10 分鐘計時器正在倒數。"
+          }
+        }
+      }
+    },
+    "Your data": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的資料"
+          }
+        }
+      }
+    },
+    "Your voice and text conversations appear here.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的語音與文字對話會顯示在這裡。"
+          }
+        }
+      }
+    },
+    "cold": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冷啟動"
+          }
+        }
+      }
+    },
+    "iOS requires apps to be in the foreground to use the microphone, so the Action Button briefly brings Omni on screen. This is the fastest supported path.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 要求 App 必須在前景才能使用麥克風，因此動作按鈕會短暫將 Omni 帶到螢幕上。這是目前支援的最快方式。"
+          }
+        }
+      }
+    },
+    "no model": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無模型"
+          }
+        }
+      }
+    },
+    "warm": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暖啟動"
+          }
+        }
+      }
+    },
+    "“Remind me to buy milk when I get home tonight at 7.”": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「提醒我今晚七點回家時買牛奶。」"
+          }
+        }
+      }
+    },
+    "“Set a timer for 10 minutes”": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「設定 10 分鐘計時器」"
+          }
+        }
+      }
+    },
+    "“Set a timer for 12 minutes for the pasta.”": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「幫義大利麵設定 12 分鐘計時器。」"
+          }
+        }
+      }
+    },
+    "“Text Alex that I'm running 10 minutes late.”": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「傳訊息給 Alex 說我會晚 10 分鐘。」"
+          }
+        }
+      }
+    },
+    "“Turn off the living room lights.”": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「關掉客廳的燈。」"
+          }
+        }
+      }
+    },
+    "“What's on my calendar tomorrow?”": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「我明天的行事曆有什麼？」"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -9,7 +9,6 @@ struct OmniAppShortcuts: AppShortcutsProvider {
             phrases: [
                 "Start \(.applicationName)",
                 "Talk to \(.applicationName)",
-                "Hey \(.applicationName)",
             ],
             shortTitle: "Start Omni",
             systemImageName: "waveform.circle.fill"
