@@ -9,9 +9,28 @@ struct OmniAppShortcuts: AppShortcutsProvider {
             phrases: [
                 "Start \(.applicationName)",
                 "Talk to \(.applicationName)",
+                "Hey \(.applicationName)",
             ],
             shortTitle: "Start Omni",
             systemImageName: "waveform.circle.fill"
+        )
+        AppShortcut(
+            intent: AskOmniIntent(),
+            phrases: [
+                "Ask \(.applicationName)",
+                "Ask \(.applicationName) a question",
+            ],
+            shortTitle: "Ask Omni",
+            systemImageName: "sparkles"
+        )
+        AppShortcut(
+            intent: AnalyzeImageWithOmniIntent(),
+            phrases: [
+                "Analyze image with \(.applicationName)",
+                "Ask \(.applicationName) about my screen",
+            ],
+            shortTitle: "Analyze Image",
+            systemImageName: "text.viewfinder"
         )
         AppShortcut(
             intent: StopOmniSessionIntent(),

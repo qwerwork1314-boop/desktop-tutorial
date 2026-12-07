@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import OmniKit
 import UIKit
 
 enum ActivationSource: String, Codable, Sendable {
@@ -18,48 +19,104 @@ enum StopReason: Sendable {
     case failed(String)
 }
 
-/// Phase 1 coordinator: hardware-button activation and the Dynamic Island.
+/// Routes activations (Action Button, controls, Side Button, URLs, the app UI)
+/// to voice or text sessions and owns the global stop path.
 @MainActor
 @Observable
 final class AssistantCoordinator {
     static let shared = AssistantCoordinator()
 
-    enum Presentation: Equatable {
+    enum Presentation: String, Identifiable {
         case voice
         case text
+        var id: String { rawValue }
     }
 
     var presentation: Presentation?
-    private(set) var phase: AssistantPhase = .completed
+    /// A conversation to reopen in the text session.
+    var conversationToOpen: UUID?
     let liveActivity = LiveActivityController()
+    let voice = VoiceSessionController()
+    let text = TextSessionController()
 
     private init() {}
 
-    func activateVoiceSession(source: ActivationSource) async {
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-        presentation = .voice
-        phase = .starting
-        await liveActivity.start(
-            sessionID: UUID().uuidString,
-            modelName: "Omni",
-            micActive: false,
-            preferences: .init()
-        )
-        phase = .listening
-        liveActivity.update { $0.phase = .listening; $0.micActive = true }
+    var phase: AssistantPhase {
+        if voice.isActive { return voice.phase }
+        if text.isRunning { return text.phase }
+        return .completed
     }
 
-    func presentTextSession() {
+    /// Hardware-button / control entry point. Pressing again while a session
+    /// is listening stops it (press-to-talk, press-to-stop).
+    func activateVoiceSession(source: ActivationSource) async {
+        PerformanceMonitor.shared.beginActivation(source: source.rawValue)
+        PerformanceMonitor.shared.mark(.intentReceived)
+        Haptics.activation()
+        if voice.isActive {
+            if source == .appShortcut || source == .sideButton || source == .control {
+                await voice.stop(reason: .userStopped)
+                presentation = nil
+            } else {
+                presentation = .voice
+            }
+            return
+        }
+        text.cancel()
+        presentation = .voice
+        await voice.start(source: source)
+    }
+
+    func presentTextSession(conversation: UUID? = nil) {
+        if let conversation { conversationToOpen = conversation }
         presentation = .text
     }
 
+    /// Global cancellation: stops audio, model requests, tool waits and the
+    /// Live Activity. Used by the Stop button, the Dynamic Island, controls and Siri.
     func stopEverything(reason: StopReason) async {
-        phase = .cancelled
+        ConfirmationCenter.shared.cancelAll()
+        text.cancel()
+        await voice.stop(reason: reason)
+        await AssistantRuntime.callbackBroker.cancelAll()
         await liveActivity.endAll(immediately: false)
     }
 
+    func dismissSession() async {
+        if voice.isActive { await voice.stop(reason: .userStopped) }
+        presentation = nil
+    }
+
     func handle(url: URL) {
-        guard url.scheme == "omni" else { return }
-        if url.host == "voice" { presentation = .voice }
+        guard url.scheme?.lowercased() == "omni" else { return }
+        if let callback = XCallbackBridge.parseCallback(url, expectedScheme: "omni") {
+            Task { await AssistantRuntime.callbackBroker.deliver(callback) }
+            return
+        }
+        switch url.host?.lowercased() {
+        case "voice", "start":
+            if !voice.isActive {
+                Task { await activateVoiceSession(source: .url) }
+            } else {
+                presentation = .voice
+            }
+        case "text":
+            presentTextSession()
+        case "stop":
+            Task { await stopEverything(reason: .userStopped) }
+        default:
+            break
+        }
+    }
+
+    /// App returned to the foreground / launched.
+    func sceneBecameActive() {
+        Haptics.prepare()
+        let retention = SettingsStore.shared.settings.privacy.retentionDays
+        PersistenceController.shared.applyRetention(days: retention)
+        // A Live Activity left over from a previous process with no session behind it.
+        if !voice.isActive && !text.isRunning && !liveActivity.isRunning {
+            Task { await liveActivity.endAll(immediately: true) }
+        }
     }
 }
