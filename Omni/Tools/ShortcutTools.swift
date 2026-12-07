@@ -20,6 +20,8 @@ struct ShortcutBridgeTool: AgentTool {
     var executionContext: ToolExecutionContext { .foregroundOnly }
     // Shortcut output can contain text from anywhere (web pages, files).
     var producesUntrustedContent: Bool { true }
+    // The bridge enforces the Shortcut's own timeout; leave a margin for the hand-off.
+    var timeoutSeconds: Double? { definition.timeoutSeconds + 10 }
 
     func confirmationPrompt(for arguments: JSONValue) -> String {
         let input = arguments.serialized()
@@ -28,7 +30,7 @@ struct ShortcutBridgeTool: AgentTool {
     }
 
     func execute(arguments: JSONValue, context: ToolInvocationContext) async throws -> ToolOutcome {
-        let token = XCallbackBridge.makeToken()
+        let token = await broker.issueToken()
         guard let url = XCallbackBridge.runShortcutURL(
             shortcutName: definition.shortcutName,
             inputText: arguments.serialized(),
@@ -38,7 +40,10 @@ struct ShortcutBridgeTool: AgentTool {
             return .failure("Could not build the Shortcuts link.")
         }
         let opened = await URLOpener.open(url)
-        guard opened else { return .failure("The Shortcuts app could not be opened.") }
+        guard opened else {
+            await broker.retire(token)
+            return .failure("The Shortcuts app could not be opened.")
+        }
         // A callback that arrives before the waiter registers is buffered by the broker.
         let outcome = await broker.wait(for: token, timeout: definition.timeoutSeconds)
         switch outcome {

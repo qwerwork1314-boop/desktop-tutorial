@@ -109,6 +109,10 @@ public protocol AgentTool: Sendable {
     var producesUntrustedContent: Bool { get }
     /// One sentence shown in the confirmation prompt, e.g. “Call Alex Chen (+1 555…)”.
     func confirmationPrompt(for arguments: JSONValue) -> String
+    /// How long the executor waits for this tool. `nil` uses
+    /// `AgentConfiguration.toolTimeoutSeconds`. Tools that wait for the user
+    /// (compose sheets) or for another app (Shortcuts) declare their own.
+    var timeoutSeconds: Double? { get }
     func execute(arguments: JSONValue, context: ToolInvocationContext) async throws -> ToolOutcome
 }
 
@@ -116,6 +120,7 @@ extension AgentTool {
     public var name: String { spec.name }
     public var executionContext: ToolExecutionContext { .anywhere }
     public var producesUntrustedContent: Bool { false }
+    public var timeoutSeconds: Double? { nil }
     public func confirmationPrompt(for arguments: JSONValue) -> String {
         "\(displayName): \(arguments.serialized())"
     }

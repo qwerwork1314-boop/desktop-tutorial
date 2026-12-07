@@ -379,15 +379,16 @@ public final class ToolCallExecutor {
         }
 
         emit(.toolStarted(callID: call.id, toolName: call.name, displayName: tool.displayName))
+        let timeout = tool.timeoutSeconds ?? configuration.toolTimeoutSeconds
         let outcome: ToolOutcome
         do {
-            outcome = try await withTimeout(seconds: configuration.toolTimeoutSeconds) { [context] in
+            outcome = try await withTimeout(seconds: timeout) { [context] in
                 try await tool.execute(arguments: call.arguments, context: context)
             }
         } catch ProviderError.timedOut {
             return finish(call, displayName: tool.displayName, status: .timedOut, verified: false, started: started,
                           summary: "Timed out", confirmation: reason, approved: approved,
-                          content: ToolResultFormatter.error("The action did not finish within \(Int(configuration.toolTimeoutSeconds)) seconds. Its effect is unknown; do not claim it succeeded."))
+                          content: ToolResultFormatter.error("The action did not finish within \(Int(timeout)) seconds. Its effect is unknown; do not claim it succeeded."))
         } catch {
             let message = (error as? LocalizedError)?.errorDescription ?? String(describing: error)
             return finish(call, displayName: tool.displayName, status: .failed, verified: false, started: started,
@@ -508,15 +509,78 @@ public enum ToolResultFormatter {
 }
 
 /// Runs `operation`, throwing `ProviderError.timedOut` after `seconds`.
+///
+/// Returns as soon as the deadline passes or the caller is cancelled, even if
+/// `operation` ignores cancellation (for example a continuation waiting on a
+/// system callback). The operation is cancelled and left to finish on its own;
+/// its late result is discarded. Task-local values propagate into it.
 public func withTimeout<T: Sendable>(seconds: Double, _ operation: @escaping @Sendable () async throws -> T) async throws -> T {
-    try await withThrowingTaskGroup(of: T.self) { group in
-        group.addTask { try await operation() }
-        group.addTask {
-            try await Task.sleep(nanoseconds: UInt64(max(0, seconds) * 1_000_000_000))
-            throw ProviderError.timedOut
+    let race = TimeoutRace<T>()
+    return try await withTaskCancellationHandler {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<T, any Error>) in
+            race.install(continuation)
+            let work = Task {
+                do { race.finish(.success(try await operation())) } catch { race.finish(.failure(error)) }
+            }
+            let timer = Task {
+                try? await Task.sleep(nanoseconds: UInt64(max(0, seconds) * 1_000_000_000))
+                if !Task.isCancelled { race.finish(.failure(ProviderError.timedOut)) }
+            }
+            race.attach(work: work, timer: timer)
         }
-        defer { group.cancelAll() }
-        guard let first = try await group.next() else { throw ProviderError.timedOut }
-        return first
+    } onCancel: {
+        race.finish(.failure(CancellationError()))
+    }
+}
+
+/// Resumes a continuation exactly once with whichever result arrives first.
+final class TimeoutRace<T: Sendable>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<T, any Error>?
+    private var pending: Result<T, any Error>?
+    private var done = false
+    private var tasks: [Task<Void, Never>] = []
+
+    func install(_ continuation: CheckedContinuation<T, any Error>) {
+        lock.lock()
+        if let result = pending {
+            pending = nil
+            done = true
+            lock.unlock()
+            continuation.resume(with: result)
+            return
+        }
+        self.continuation = continuation
+        lock.unlock()
+    }
+
+    func attach(work: Task<Void, Never>, timer: Task<Void, Never>) {
+        lock.lock()
+        if done {
+            lock.unlock()
+            work.cancel()
+            timer.cancel()
+            return
+        }
+        tasks = [work, timer]
+        lock.unlock()
+    }
+
+    func finish(_ result: Result<T, any Error>) {
+        lock.lock()
+        guard !done, pending == nil else { lock.unlock(); return }
+        guard let continuation else {
+            // Cancelled before the continuation was installed.
+            pending = result
+            lock.unlock()
+            return
+        }
+        self.continuation = nil
+        done = true
+        let running = tasks
+        tasks = []
+        lock.unlock()
+        continuation.resume(with: result)
+        for task in running { task.cancel() }
     }
 }

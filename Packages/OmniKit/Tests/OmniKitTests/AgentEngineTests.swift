@@ -182,6 +182,46 @@ import Testing
         #expect(result.toolRecords.first?.verified == false)
     }
 
+    @Test func timeoutReturnsEvenWhenToolIgnoresCancellation() async throws {
+        let stubborn = StubbornTool(name: "stubborn", holdSeconds: 3, timeout: nil)
+        let provider = ScriptedProvider([[toolCall("stubborn"), .finished(.toolUse)], [.textDelta("Unknown."), .finished(.endTurn)]])
+        let config = AgentConfiguration(toolTimeoutSeconds: 0.2)
+        let engine = AgentEngine(provider: provider, registry: ToolRegistry(tools: [stubborn]), configuration: config, confirmationHandler: FixedConfirmation(approve: true))
+        let clock = ContinuousClock()
+        let start = clock.now
+        let (result, _) = try await runAgent(engine)
+        #expect(result.toolRecords.first?.status == .timedOut)
+        #expect(clock.now - start < .seconds(2))
+    }
+
+    @Test func toolsCanDeclareTheirOwnTimeout() async throws {
+        // Waits 0.5 s; the engine default (0.1 s) would time it out, its own 3 s does not.
+        let patient = StubbornTool(name: "patient", holdSeconds: 0.5, timeout: 3)
+        let provider = ScriptedProvider([[toolCall("patient"), .finished(.toolUse)], [.textDelta("Done."), .finished(.endTurn)]])
+        let config = AgentConfiguration(toolTimeoutSeconds: 0.1)
+        let engine = AgentEngine(provider: provider, registry: ToolRegistry(tools: [patient]), configuration: config, confirmationHandler: FixedConfirmation(approve: true))
+        let (result, _) = try await runAgent(engine)
+        #expect(result.toolRecords.first?.status == .succeeded)
+    }
+
+    @Test func withTimeoutPropagatesCallerCancellation() async {
+        let task = Task {
+            try await withTimeout(seconds: 30) { () async throws -> Int in
+                await withCheckedContinuation { continuation in
+                    DispatchQueue.global().asyncAfter(deadline: .now() + 2) { continuation.resume() }
+                }
+                return 1
+            }
+        }
+        try? await Task.sleep(nanoseconds: 50_000_000)
+        let clock = ContinuousClock()
+        let start = clock.now
+        task.cancel()
+        let result = await task.result
+        #expect(clock.now - start < .seconds(1))
+        if case .success = result { Issue.record("Expected cancellation") }
+    }
+
     @Test func handedOffActionsAreMarkedUnverified() async throws {
         let compose = RecordingTool(name: "compose_message", risk: .sensitive, outcome: .handedOff("Message ready; tap Send"))
         let provider = ScriptedProvider([[toolCall("compose_message", #"{"value":"x"}"#), .finished(.toolUse)], [.textDelta("Tap send."), .finished(.endTurn)]])

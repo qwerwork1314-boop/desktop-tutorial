@@ -149,6 +149,8 @@ struct ComposeMessageTool: AgentTool {
     // The system sheet itself is the confirmation: nothing is sent until the user taps Send.
     let risk: ToolRisk = .privacy
     let executionContext: ToolExecutionContext = .foregroundOnly
+    // Waits while the user edits the draft.
+    let timeoutSeconds: Double? = 600
 
     func execute(arguments: JSONValue, context: ToolInvocationContext) async throws -> ToolOutcome {
         let recipients = (arguments["recipients"]?.arrayValue ?? []).compactMap(\.stringValue)
@@ -181,6 +183,8 @@ struct ComposeEmailTool: AgentTool {
     let displayName = String(localized: "Email")
     let risk: ToolRisk = .privacy
     let executionContext: ToolExecutionContext = .foregroundOnly
+    // Waits while the user edits the draft.
+    let timeoutSeconds: Double? = 600
 
     func execute(arguments: JSONValue, context: ToolInvocationContext) async throws -> ToolOutcome {
         let to = (arguments["to"]?.arrayValue ?? []).compactMap(\.stringValue)

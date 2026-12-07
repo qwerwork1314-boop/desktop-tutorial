@@ -184,3 +184,24 @@ func runAgent(_ engine: AgentEngine, foreground: Bool = true, tainted: Bool = fa
     }
     return (result!, events)
 }
+
+/// A tool that waits on a continuation that ignores task cancellation, like a
+/// system callback or a compose sheet waiting for the user.
+struct StubbornTool: AgentTool {
+    let name: String
+    let holdSeconds: Double
+    let timeout: Double?
+
+    var spec: ToolSpec { ToolSpec(name: name, description: "Waits on an uncancellable callback.", inputSchema: ["type": "object"]) }
+    var displayName: String { name }
+    var risk: ToolRisk { .safe }
+    var timeoutSeconds: Double? { timeout }
+
+    func execute(arguments: JSONValue, context: ToolInvocationContext) async throws -> ToolOutcome {
+        let hold = holdSeconds
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            DispatchQueue.global().asyncAfter(deadline: .now() + hold) { continuation.resume() }
+        }
+        return ToolOutcome(status: .success, output: ["ok": true], summary: "Finished", verified: true)
+    }
+}

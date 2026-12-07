@@ -170,7 +170,7 @@ import Testing
 
     @Test func brokerMatchesTokensAndTimesOut() async {
         let broker = CallbackBroker()
-        let token = XCallbackBridge.makeToken()
+        let token = await broker.issueToken()
         async let outcome = broker.wait(for: token, timeout: 5)
         try? await Task.sleep(nanoseconds: 50_000_000)
         let forged = await broker.deliver(.init(token: XCallbackBridge.makeToken(), outcome: .success("forged")))
@@ -180,6 +180,26 @@ import Testing
 
         let lonely = await broker.wait(for: XCallbackBridge.makeToken(), timeout: 0.1)
         #expect(lonely == nil)
+    }
+
+    @Test func brokerKeepsEarlyCallbacksOnlyForIssuedTokens() async {
+        let broker = CallbackBroker()
+        // A fast Shortcut can call back before the waiter registers.
+        let token = await broker.issueToken()
+        #expect(await broker.deliver(.init(token: token, outcome: .success("fast"))))
+        #expect(await broker.wait(for: token, timeout: 1) == .success("fast"))
+        // The token is single-use.
+        #expect(await broker.deliver(.init(token: token, outcome: .success("replay"))) == false)
+
+        // Callbacks for tokens Omni never issued are dropped, not buffered.
+        let forgedToken = XCallbackBridge.makeToken()
+        #expect(await broker.deliver(.init(token: forgedToken, outcome: .success("forged"))) == false)
+        #expect(await broker.wait(for: forgedToken, timeout: 0.1) == nil)
+
+        // After a timeout the token is retired; a late callback is ignored.
+        let slow = await broker.issueToken()
+        #expect(await broker.wait(for: slow, timeout: 0.05) == nil)
+        #expect(await broker.deliver(.init(token: slow, outcome: .success("late"))) == false)
     }
 
     @Test func resultValidation() {

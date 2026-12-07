@@ -81,13 +81,28 @@ public enum XCallbackBridge {
 /// Matches incoming callbacks to waiting invocations.
 public actor CallbackBroker {
     private var waiters: [String: CheckedContinuation<XCallbackBridge.Outcome?, Never>] = [:]
+    /// Tokens handed out by `issueToken()` that have not been consumed yet.
+    private var issued: Set<String> = []
+    /// Callbacks for issued tokens that arrived before their waiter registered.
     private var early: [String: XCallbackBridge.Outcome] = [:]
 
     public init() {}
 
+    /// Creates a one-time token for an invocation that is about to start. Only
+    /// callbacks carrying an issued token are accepted, so callbacks for tokens
+    /// Omni never created (forged links) are dropped instead of buffered.
+    public func issueToken() -> String {
+        let token = XCallbackBridge.makeToken()
+        issued.insert(token)
+        return token
+    }
+
     /// Waits for the callback with `token`; returns nil on timeout.
     public func wait(for token: String, timeout seconds: Double) async -> XCallbackBridge.Outcome? {
-        if let outcome = early.removeValue(forKey: token) { return outcome }
+        if let outcome = early.removeValue(forKey: token) {
+            issued.remove(token)
+            return outcome
+        }
         let timeoutTask = Task { [weak self] in
             try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
             await self?.expire(token)
@@ -98,26 +113,38 @@ public actor CallbackBroker {
         }
     }
 
-    /// Delivers a callback. Returns false if no invocation is waiting for it
-    /// (stale or forged). An unmatched callback is kept briefly in case its
-    /// waiter registers late, and discarded after that.
+    /// Delivers a callback. Returns true if it belongs to an invocation Omni
+    /// started (now or a moment ago); false for stale or forged callbacks,
+    /// which are discarded.
     @discardableResult
     public func deliver(_ callback: XCallbackBridge.Callback) -> Bool {
         if let continuation = waiters.removeValue(forKey: callback.token) {
+            issued.remove(callback.token)
             continuation.resume(returning: callback.outcome)
             return true
         }
-        if early.count < 8 { early[callback.token] = callback.outcome }
-        return false
+        guard issued.contains(callback.token) else { return false }
+        // The Shortcut finished before `wait(for:)` registered: keep it for the waiter.
+        early[callback.token] = callback.outcome
+        return true
+    }
+
+    /// Retires a token whose invocation never started (e.g. Shortcuts could not be opened).
+    public func retire(_ token: String) {
+        issued.remove(token)
+        early.removeValue(forKey: token)
     }
 
     public func cancelAll() {
         for (_, continuation) in waiters { continuation.resume(returning: .cancelled) }
         waiters.removeAll()
         early.removeAll()
+        issued.removeAll()
     }
 
     private func expire(_ token: String) {
+        issued.remove(token)
+        early.removeValue(forKey: token)
         waiters.removeValue(forKey: token)?.resume(returning: nil)
     }
 }

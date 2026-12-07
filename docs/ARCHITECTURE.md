@@ -105,7 +105,7 @@ sessions (whose function calls arrive over the WebSocket). It enforces:
 | Background runs only offer and run `anywhere` tools. | `ToolRegistry.specs(isForeground:)`, executor |
 | Confirmation for `sensitive`, `destructive`, `financial` (and `privacy` when Settings › Privacy asks for it). Destructive and financial actions always ask. | `ConfirmationPolicy`, executor + `ConfirmationCenter` UI / spoken yes-no / `requestConfirmation` |
 | After untrusted content (Shortcut output, calendar event and reminder text) enters the context, every non-safe action asks first. Untrusted output is wrapped as `untrusted_external_content` with a notice. | `ToolResultFormatter`, `contextIsTainted` |
-| Per turn: ≤ 8 model rounds, ≤ 12 tool calls, each identical call ≤ 2 times; tool timeout 45 s (Shortcut tools: their own timeout). | `AgentConfiguration` |
+| Per turn: ≤ 8 model rounds, ≤ 12 tool calls, each identical call ≤ 2 times; tool timeout 45 s by default; Shortcut tools use their own timeout and compose sheets wait up to 10 min for the user. A timeout returns at once even if the action ignores cancellation. | `AgentConfiguration` |
 | Tool output is truncated (6000 characters) and sanitised. | executor |
 | Results carry `status` and `verified`. The system prompt tells the model to report success only for verified results, and timeouts say “effect unknown”. | `ToolOutcome`, system prompt |
 | URLs: web pages only `http(s)`; apps only allowlisted schemes; `tel:`, `sms:`, `mailto:`, `shortcuts:`, `javascript:`, `file:`, settings URLs, etc. are never opened by generic tools. | `URLSafetyPolicy` |
