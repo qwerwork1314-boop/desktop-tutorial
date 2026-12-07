@@ -198,4 +198,6 @@ issues it per App ID on request.
 | No Dynamic Island activity | Settings › Omni › Live Activities must be on; Omni › Settings › Dynamic Island shows a demo. |
 | Home tools say access is unavailable | The HomeKit entitlement was stripped by the signing tool or the account. Sign with a paid account to use HomeKit. |
 | Voice stops after ~20 s of silence | The idle timeout works as designed (Settings › Privacy › Mic off after silence). |
+| A push started no CI run | GitHub occasionally drops a push event. Use **Actions → iOS CI → Run workflow** on your branch. |
+| A build step prints only heartbeat lines | The xcodebuild wrapper prints progress every 2 minutes. A build that runs longer than 15 minutes is stopped (the busy compiler processes and the log tail are printed) and retried once. The full logs are in the `xcodebuild-logs` artifact. |
 | CI job stays “Queued” | It is waiting for a GitHub-hosted macOS runner; this can take several minutes. If no Intel runner is assigned at all, the arm64 fallback job builds instead (the run then shows a red ✗ for the unassigned job, but the fallback's artifacts are complete). |

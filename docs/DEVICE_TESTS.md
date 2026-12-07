@@ -8,11 +8,18 @@ Status legend:
 - **Requires physical device verification** — implemented and compiled, not yet run on hardware.
 
 > **Current state (this build):** the app and widget extension compile for
-> device and simulator in CI (Xcode 26, iOS 26 SDK), and the platform-independent
-> core (OmniKit) passes its automated test suite on macOS and Linux.
-> **No test below has been run on a physical iPhone yet.** Simulator builds are
-> not counted as physical verification. Nothing in this table is marked Passed
-> until someone runs it on hardware and records the result.
+> device and simulator in CI, and the platform-independent core (OmniKit)
+> passes its automated test suite on macOS and Linux. Last checked on
+> 2026-12-07 (iOS CI run 47919472047, commit `864ffb5`, Xcode 26.6, iOS 26.5 SDK):
+> simulator Debug, iPhone Release and Side Button builds succeeded with no
+> warnings in project sources. The packaged `Omni.ipa` contains
+> `OmniWidgets.appex` (WidgetKit extension), `zh-Hant.lproj` and App Intents
+> metadata, declares Live Activities and only the `audio` background mode, and
+> its only entitlement is HomeKit.
+>
+> **No test below has been run on a physical iPhone yet.** Compiling and
+> simulator builds are not counted as physical verification. Nothing in this
+> table is marked Passed until someone runs it on hardware and records the result.
 
 Record results by replacing the status and filling in the last column, for example:
 `Passed — 2026-12-10, iPhone 17 Pro, iOS 26.2, build 1 (Sideloadly, free Apple ID)`.

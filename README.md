@@ -72,7 +72,7 @@ API usage, measured performance. English and Traditional Chinese UI.
 | | |
 |---|---|
 | OmniKit core (providers, agent loop, safety, Shortcuts bridge, voice helpers) | Automated tests pass on Linux and macOS in CI |
-| iOS app + widget extension | Built in CI with Xcode 26 / iOS 26 SDK; see the latest **iOS CI** run |
+| iOS app + widget extension | Built in CI (Xcode 26.6, iOS 26.5 SDK) for simulator and device, packaged as a sideloadable IPA; see the latest **iOS CI** run |
 | Behaviour on a physical iPhone | **Not yet verified.** See the [device test matrix](docs/DEVICE_TESTS.md) |
 
 No latency figures are published until they have been measured on a device.
