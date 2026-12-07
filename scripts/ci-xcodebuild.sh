@@ -11,6 +11,11 @@ echo "xcodebuild $*"
 xcodebuild "$@" > "$log" 2>&1
 status=$?
 grep -E "^\*\* .* (SUCCEEDED|FAILED) \*\*" "$log" || true
+# Warnings in this repository's sources (not SDKs or packages from elsewhere).
+root="${GITHUB_WORKSPACE:-$(pwd)}"
+echo "::group::Warnings in project sources ($name)"
+grep -E "^/.*\.swift:[0-9]+:[0-9]+: warning:" "$log" | grep -F "$root/" | sed "s#$root/##" | sort -u | head -n 150 || true
+echo "::endgroup::"
 if [ $status -ne 0 ]; then
   echo "::group::Errors ($name)"
   grep -n -E "(error|fatal error):" "$log" | sed -E 's/^([0-9]+):/\1 /' | head -n 150

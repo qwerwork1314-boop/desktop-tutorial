@@ -121,8 +121,8 @@ struct TipsCard: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Try saying")
                 .font(.headline)
-            ForEach(tips, id: \.self) { tip in
-                Label(tip, systemImage: "quote.bubble")
+            ForEach(tips.indices, id: \.self) { index in
+                Label(tips[index], systemImage: "quote.bubble")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }

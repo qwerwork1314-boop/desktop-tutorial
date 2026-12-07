@@ -24,11 +24,19 @@ enum AlarmAccess {
     }
 
     static func attributes(title: String, kind: OmniAlarmMetadata.Kind) -> AlarmAttributes<OmniAlarmMetadata> {
-        let alert = AlarmPresentation.Alert(
-            title: LocalizedStringResource(stringLiteral: title),
-            secondaryButton: nil,
-            secondaryButtonBehavior: nil
-        )
+        let alertTitle = LocalizedStringResource(stringLiteral: title)
+        let alert: AlarmPresentation.Alert
+        if #available(iOS 26.1, *) {
+            alert = AlarmPresentation.Alert(title: alertTitle, secondaryButton: nil, secondaryButtonBehavior: nil)
+        } else {
+            // iOS 26.0 requires an explicit Stop button (the system provides one from 26.1).
+            alert = AlarmPresentation.Alert(
+                title: alertTitle,
+                stopButton: AlarmButton(text: "Stop", textColor: .white, systemImageName: "stop.circle"),
+                secondaryButton: nil,
+                secondaryButtonBehavior: nil
+            )
+        }
         let presentation: AlarmPresentation
         if kind == .timer {
             presentation = AlarmPresentation(
