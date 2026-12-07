@@ -43,7 +43,9 @@ Every push runs `.github/workflows/ios.yml`:
 1. **OmniKit tests (Linux)**: the platform-independent core (providers,
    agent loop, safety policies, Shortcuts bridge, voice helpers) is tested with
    Swift 6.2.
-2. **Build iOS app (Xcode 26)** on `macos-26`:
+2. **Build iOS app (Xcode 26)** on `macos-26` (arm64). If GitHub cannot assign
+   an arm64 macOS runner, the same build runs on `macos-26-intel` instead
+   (`.github/workflows/ios-build.yml` holds the steps):
    - installs XcodeGen and generates `Omni.xcodeproj` from `project.yml`;
    - runs the OmniKit tests again on macOS;
    - builds the app for the iOS Simulator (Debug), for iPhone (Release) and the
@@ -194,4 +196,4 @@ issues it per App ID on request.
 | No Dynamic Island activity | Settings › Omni › Live Activities must be on; Omni › Settings › Dynamic Island shows a demo. |
 | Home tools say access is unavailable | The HomeKit entitlement was stripped by the signing tool or the account. Sign with a paid account to use HomeKit. |
 | Voice stops after ~20 s of silence | The idle timeout works as designed (Settings › Privacy › Mic off after silence). |
-| CI job stays “Queued” | It is waiting for a GitHub-hosted macOS runner; this can take several minutes. |
+| CI job stays “Queued” | It is waiting for a GitHub-hosted macOS runner; this can take several minutes. If no arm64 runner is assigned at all, the Intel fallback job builds instead. |

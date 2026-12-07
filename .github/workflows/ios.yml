@@ -27,100 +27,18 @@ jobs:
         run: swift test --package-path Packages/OmniKit
 
   ios:
-    name: Build iOS app (Xcode 26)
-    runs-on: macos-26
-    timeout-minutes: 75
-    env:
-      DERIVED: ${{ github.workspace }}/build/DerivedData
-      HOMEBREW_NO_AUTO_UPDATE: "1"
-      HOMEBREW_NO_INSTALL_CLEANUP: "1"
-    steps:
-      - uses: actions/checkout@v4
+    name: Build iOS app (Xcode 26, arm64)
+    uses: ./.github/workflows/ios-build.yml
+    with:
+      runner: macos-26
 
-      - name: Select newest Xcode 26
-        run: |
-          XCODE=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -v -i beta | sort -V | tail -n 1)
-          [ -n "$XCODE" ] || XCODE=/Applications/Xcode.app
-          sudo xcode-select -s "$XCODE/Contents/Developer"
-          xcodebuild -version
-          echo "iOS SDK: $(xcrun --sdk iphoneos --show-sdk-version)"
-          # Report every compiler error in one run instead of stopping at the first failing file.
-          defaults write com.apple.dt.Xcode IDEBuildingContinueBuildingAfterErrors -bool YES
-
-      - name: Generate Xcode project (XcodeGen)
-        run: |
-          brew install xcodegen
-          xcodegen --version
-          xcodegen generate
-
-      - name: Print generated project (for opening without XcodeGen)
-        run: |
-          tar -czf "$RUNNER_TEMP/xcodeproj.tgz" Omni.xcodeproj
-          echo "::group::Omni.xcodeproj (base64 tar.gz)"
-          echo "OMNI_XCODEPROJ_BEGIN"
-          base64 -i "$RUNNER_TEMP/xcodeproj.tgz" | fold -w 100
-          echo "OMNI_XCODEPROJ_END"
-          echo "::endgroup::"
-
-      - name: OmniKit tests (macOS)
-        run: swift test --package-path Packages/OmniKit
-
-      - name: Build app for iOS Simulator (Debug)
-        run: |
-          scripts/ci-xcodebuild.sh simulator \
-            -project Omni.xcodeproj -scheme Omni -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath "$DERIVED" \
-            CODE_SIGNING_ALLOWED=NO build
-
-      - name: Build app for iPhone (Release, unsigned)
-        run: |
-          scripts/ci-xcodebuild.sh device-release \
-            -project Omni.xcodeproj -scheme Omni -configuration Release \
-            -destination 'generic/platform=iOS' \
-            -derivedDataPath "$DERIVED" \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
-
-      - name: Build Side Button variant (restricted entitlement, unsigned)
-        run: |
-          scripts/ci-xcodebuild.sh device-sidebutton \
-            -project Omni.xcodeproj -scheme Omni -configuration SideButton \
-            -destination 'generic/platform=iOS' \
-            -derivedDataPath "$DERIVED" \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
-
-      - name: Package IPAs
-        run: |
-          P="$DERIVED/Build/Products"
-          scripts/package-ipa.sh "$P/Release-iphoneos/Omni.app" Config/Omni.entitlements dist/Omni.ipa
-          scripts/package-ipa.sh "$P/SideButton-iphoneos/Omni.app" Config/Omni-SideButton.entitlements dist/Omni-SideButton-restricted.ipa
-          echo "App Intents metadata:"
-          ls "$P/Release-iphoneos/Omni.app/Metadata.appintents" || true
-          shasum -a 256 dist/*.ipa | tee dist/SHA256SUMS.txt
-
-      - name: Upload sideloadable IPA
-        uses: actions/upload-artifact@v4
-        with:
-          name: Omni-ipa
-          path: |
-            dist/Omni.ipa
-            dist/SHA256SUMS.txt
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Upload restricted Side Button IPA
-        uses: actions/upload-artifact@v4
-        with:
-          name: Omni-SideButton-restricted-ipa
-          path: dist/Omni-SideButton-restricted.ipa
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Upload build logs
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: xcodebuild-logs
-          path: ${{ runner.temp }}/xcodebuild-logs
-          if-no-files-found: ignore
-          retention-days: 14
+  # GitHub sometimes cannot assign an arm64 macOS runner ("not acquired ...
+  # after multiple attempts"). Only in that case, build on the Intel image,
+  # which also has Xcode 26. A real build failure does not trigger it.
+  ios-intel-fallback:
+    name: Build iOS app (Xcode 26, Intel fallback)
+    needs: ios
+    if: ${{ !cancelled() && needs.ios.outputs.started != 'true' }}
+    uses: ./.github/workflows/ios-build.yml
+    with:
+      runner: macos-26-intel
