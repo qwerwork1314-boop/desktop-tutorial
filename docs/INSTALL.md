@@ -43,19 +43,21 @@ Every push runs `.github/workflows/ios.yml`:
 1. **OmniKit tests (Linux)**: the platform-independent core (providers,
    agent loop, safety policies, Shortcuts bridge, voice helpers) is tested with
    Swift 6.2.
-2. **Build iOS app (Xcode 26)** on `macos-26` (arm64). If GitHub cannot assign
-   an arm64 macOS runner, the same build runs on `macos-26-intel` instead
+2. **Build iOS app (Xcode 26)** on a GitHub-hosted `macos-26-intel` runner. If
+   GitHub cannot assign one, the same build runs on `macos-26` (arm64) instead
    (`.github/workflows/ios-build.yml` holds the steps):
    - installs XcodeGen and generates `Omni.xcodeproj` from `project.yml`;
    - runs the OmniKit tests again on macOS;
    - builds the app for the iOS Simulator (Debug), for iPhone (Release) and the
      Side Button variant;
-   - packages the device builds as `.ipa` files and uploads them.
+   - packages the device builds as `.ipa` files (checking that the widget
+     extension and the Traditional Chinese resources are inside) and uploads them.
 
 To download:
 
 1. Open the repository on GitHub → **Actions** → **iOS CI** → the newest run
-   with a green check for your branch.
+   for your branch that lists the **Omni-ipa** artifact (normally the newest
+   run with a green check).
 2. Under **Artifacts**, download **`Omni-ipa`**. It is a zip that contains
    `Omni.ipa` and `SHA256SUMS.txt`. Artifacts are kept for 30 days, and you
    must be signed in to GitHub to download them.
@@ -196,4 +198,4 @@ issues it per App ID on request.
 | No Dynamic Island activity | Settings › Omni › Live Activities must be on; Omni › Settings › Dynamic Island shows a demo. |
 | Home tools say access is unavailable | The HomeKit entitlement was stripped by the signing tool or the account. Sign with a paid account to use HomeKit. |
 | Voice stops after ~20 s of silence | The idle timeout works as designed (Settings › Privacy › Mic off after silence). |
-| CI job stays “Queued” | It is waiting for a GitHub-hosted macOS runner; this can take several minutes. If no arm64 runner is assigned at all, the Intel fallback job builds instead. |
+| CI job stays “Queued” | It is waiting for a GitHub-hosted macOS runner; this can take several minutes. If no Intel runner is assigned at all, the arm64 fallback job builds instead (the run then shows a red ✗ for the unassigned job, but the fallback's artifacts are complete). |

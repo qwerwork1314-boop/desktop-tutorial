@@ -27,18 +27,19 @@ jobs:
         run: swift test --package-path Packages/OmniKit
 
   ios:
-    name: Build iOS app (Xcode 26, arm64)
+    name: Build iOS app (Xcode 26, Intel)
     uses: ./.github/workflows/ios-build.yml
     with:
-      runner: macos-26
+      runner: macos-26-intel
 
-  # GitHub sometimes cannot assign an arm64 macOS runner ("not acquired ...
-  # after multiple attempts"). Only in that case, build on the Intel image,
-  # which also has Xcode 26. A real build failure does not trigger it.
-  ios-intel-fallback:
-    name: Build iOS app (Xcode 26, Intel fallback)
+  # GitHub sometimes cannot assign a hosted macOS runner of one type ("not
+  # acquired ... after multiple attempts"). Only in that case, build on the
+  # arm64 image, which also has Xcode 26. A real build failure does not
+  # trigger it.
+  ios-arm64-fallback:
+    name: Build iOS app (Xcode 26, arm64 fallback)
     needs: ios
     if: ${{ !cancelled() && needs.ios.outputs.started != 'true' }}
     uses: ./.github/workflows/ios-build.yml
     with:
-      runner: macos-26-intel
+      runner: macos-26
