@@ -1,0 +1,86 @@
+# XcodeGen spec — the source of truth for Omni.xcodeproj.
+# Regenerate with:  xcodegen generate
+# CI regenerates the project on every build (see .github/workflows/ios.yml).
+
+name: Omni
+
+options:
+  bundleIdPrefix: com.omniassistant
+  deploymentTarget:
+    iOS: "26.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+  groupSortPosition: top
+  generateEmptyDirectories: true
+
+configs:
+  Debug: debug
+  Release: release
+  # Release build that additionally carries the restricted Side Button Access
+  # entitlement (Japan only, requires an Apple-issued provisioning profile).
+  SideButton: release
+
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    OMNI_BUNDLE_ID: com.omniassistant.app
+    IPHONEOS_DEPLOYMENT_TARGET: "26.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ""
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+    ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: NO
+
+packages:
+  OmniKit:
+    path: Packages/OmniKit
+
+targets:
+  Omni:
+    type: application
+    platform: iOS
+    sources:
+      - path: Omni
+      - path: Shared
+    dependencies:
+      - package: OmniKit
+      - target: OmniWidgets
+    settings:
+      base:
+        PRODUCT_NAME: Omni
+        PRODUCT_BUNDLE_IDENTIFIER: $(OMNI_BUNDLE_ID)
+        INFOPLIST_FILE: Omni/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Config/Omni.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        SWIFT_STRICT_CONCURRENCY: minimal
+        ENABLE_PREVIEWS: YES
+      configs:
+        SideButton:
+          CODE_SIGN_ENTITLEMENTS: Config/Omni-SideButton.entitlements
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) OMNI_SIDE_BUTTON
+    scheme:
+      gatherCoverageData: false
+
+  OmniWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: OmniWidgets
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_NAME: OmniWidgets
+        PRODUCT_BUNDLE_IDENTIFIER: $(OMNI_BUNDLE_ID).widgets
+        INFOPLIST_FILE: OmniWidgets/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Config/OmniWidgets.entitlements
+        SWIFT_STRICT_CONCURRENCY: minimal
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) WIDGET_EXTENSION
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Omni</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>zh-Hant</string>
+	</array>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER).callback</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>omni</string>
+			</array>
+		</dict>
+	</array>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>shortcuts</string>
+		<string>music</string>
+		<string>maps</string>
+		<string>mobilenotes</string>
+		<string>calshow</string>
+		<string>x-apple-reminderkit</string>
+		<string>photos-redirect</string>
+		<string>message</string>
+		<string>facetime</string>
+		<string>podcasts</string>
+		<string>itms-books</string>
+		<string>x-web-search</string>
+		<string>youtube</string>
+		<string>spotify</string>
+		<string>googlemaps</string>
+		<string>comgooglemaps</string>
+		<string>whatsapp</string>
+		<string>line</string>
+		<string>tg</string>
+		<string>instagram</string>
+		<string>fb</string>
+		<string>twitter</string>
+		<string>slack</string>
+		<string>zoomus</string>
+		<string>notion</string>
+	</array>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Omni listens only while a voice session is active, after you press the Action Button or tap the microphone.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Omni converts your speech to text so the AI model you selected can understand your request.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Omni creates and reads reminders when you ask it to.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Omni creates, reads and changes calendar events when you ask it to.</string>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+	<string>Omni adds calendar events when you ask it to.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>Omni looks up the person you name so it can prepare a call, message or email.</string>
+	<key>NSHomeKitUsageDescription</key>
+	<string>Omni controls the Home accessories you allow when you ask it to.</string>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>Omni plays and controls music from your library when you ask it to.</string>
+	<key>NSAlarmKitUsageDescription</key>
+	<string>Omni schedules the alarms and timers you ask for.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Omni connects to AI servers on your local network, such as Ollama, when you configure one.</string>
+	<key>UIApplicationSupportsMultipleScenes</key>
+	<false/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+	</dict>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>arm64</string>
+	</array>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+	<key>UIUserInterfaceStyle</key>
+	<string>Dark</string>
+</dict>
+</plist>

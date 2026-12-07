@@ -1,0 +1,23 @@
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcscmblueprint
+*.moved-aside
+# SwiftPM
+.build/
+.swiftpm/
+Packages/OmniKit/.build/
+Packages/OmniKit/Package.resolved
+# Packaging
+dist/
+*.ipa
+*.dSYM.zip
+*.dSYM
+# Signing material must never be committed
+*.p12
+*.mobileprovision
+*.cer
+# macOS
+.DS_Store
