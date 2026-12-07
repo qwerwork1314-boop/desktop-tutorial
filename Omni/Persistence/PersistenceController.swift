@@ -13,7 +13,7 @@ final class PersistenceController {
     var context: ModelContext { container.mainContext }
 
     init(inMemory: Bool = false) {
-        let schema = Schema([ConversationRecord.self, MessageRecord.self, TaskLogRecord.self, UsageRecord.self])
+        let schema = SwiftData.Schema([ConversationRecord.self, MessageRecord.self, TaskLogRecord.self, UsageRecord.self])
         let configuration = ModelConfiguration("Omni", schema: schema, isStoredInMemoryOnly: inMemory, cloudKitDatabase: .none)
         do {
             container = try ModelContainer(for: schema, configurations: [configuration])
