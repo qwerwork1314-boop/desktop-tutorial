@@ -106,6 +106,17 @@ final class LiveActivityController {
         self.activity = nil
     }
 
+    /// A preview expiry must never stop a newer, real voice activity.
+    func endPreview(sessionID: String) async {
+        guard let preview = activity, preview.attributes.sessionID == sessionID else { return }
+        throttledTask?.cancel()
+        throttledTask = nil
+        activity = nil
+        var final = state
+        final.phase = .completed
+        await preview.end(ActivityContent(state: final, staleDate: nil), dismissalPolicy: .immediate)
+    }
+
     /// Ends every Omni activity, including ones left over from a previous process.
     func endAll(immediately: Bool) async {
         throttledTask?.cancel()

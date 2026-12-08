@@ -16,6 +16,7 @@ options:
 configs:
   Debug: debug
   Release: release
+  HomeKit: release
   # Release build that additionally carries the restricted Side Button Access
   # entitlement (Japan only, requires an Apple-issued provisioning profile).
   SideButton: release
@@ -61,9 +62,12 @@ targets:
         SWIFT_STRICT_CONCURRENCY: minimal
         ENABLE_PREVIEWS: YES
       configs:
+        HomeKit:
+          CODE_SIGN_ENTITLEMENTS: Config/Omni-HomeKit.entitlements
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) OMNI_HOMEKIT
         SideButton:
           CODE_SIGN_ENTITLEMENTS: Config/Omni-SideButton.entitlements
-          SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) OMNI_SIDE_BUTTON
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) OMNI_SIDE_BUTTON OMNI_HOMEKIT
     scheme:
       gatherCoverageData: false
 

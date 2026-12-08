@@ -3,7 +3,6 @@ import AlarmKit
 import AVFoundation
 import Contacts
 import EventKit
-import HomeKit
 import MediaPlayer
 import OmniKit
 import Speech
@@ -85,7 +84,7 @@ struct PermissionsView: View {
     }
 
     private var rows: [Row] {
-        [
+        var rows: [Row] = [
             Row(id: "mic", title: "Microphone", purpose: "Voice sessions", symbol: "mic.fill", status: microphoneStatus, request: { _ = await AVAudioApplication.requestRecordPermission() }),
             Row(id: "speech", title: "Speech recognition", purpose: "Universal voice mode", symbol: "waveform", status: speechStatus, request: { _ = await SpeechRecognizerService.requestAuthorization() }),
             Row(id: "live", title: "Live Activities", purpose: "Dynamic Island and Lock Screen", symbol: "capsule.fill", status: ActivityAuthorizationInfo().areActivitiesEnabled ? .granted : .denied, request: nil),
@@ -96,8 +95,11 @@ struct PermissionsView: View {
             Row(id: "music", title: "Media & Apple Music", purpose: "Play songs from your library", symbol: "music.note", status: musicStatus, request: {
                 await withCheckedContinuation { continuation in MPMediaLibrary.requestAuthorization { _ in continuation.resume() } }
             }),
-            Row(id: "home", title: "Home", purpose: "Control accessories and scenes", symbol: "house.fill", status: .notDetermined, request: { _ = try? await HomeAccess.shared.homes() }),
         ]
+        #if OMNI_HOMEKIT
+        rows.append(Row(id: "home", title: "Home", purpose: "Control accessories and scenes", symbol: "house.fill", status: .notDetermined, request: { _ = try? await HomeAccess.shared.homes() }))
+        #endif
+        return rows
     }
 
     private var microphoneStatus: Status {
@@ -319,8 +321,10 @@ struct AboutView: View {
                 LabeledContent("Core", value: OmniKitInfo.version)
                 #if OMNI_SIDE_BUTTON
                 LabeledContent("Variant", value: "Side Button (restricted entitlement)")
+                #elseif OMNI_HOMEKIT
+                LabeledContent("Variant", value: "HomeKit")
                 #else
-                LabeledContent("Variant", value: String(localized: "Standard"))
+                LabeledContent("Variant", value: String(localized: "Standard (no HomeKit)"))
                 #endif
             }
             Section("How Omni differs from Siri") {

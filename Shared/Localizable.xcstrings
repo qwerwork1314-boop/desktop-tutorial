@@ -231,6 +231,16 @@
         }
       }
     },
+    "After the preview works, switch the shortcut to Start Omni and configure a model to use voice.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "預覽成功後，改選「啟動 Omni」並設定模型，即可測試語音。"
+          }
+        }
+      }
+    },
     "Alarm": {
       "localizations": {
         "zh-Hant": {
@@ -457,6 +467,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "每次詢問"
+          }
+        }
+      }
+    },
+    "Assign Preview Omni in Settings › Action Button › Shortcut. Long-press the Action Button, then look at the Dynamic Island. The preview uses no microphone or model and is scheduled to end after 20 seconds.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在「設定 › 動作按鈕 › 捷徑」選擇「預覽 Omni」。長按動作按鈕後查看靈動島。預覽不使用麥克風或模型，會在約 20 秒後結束。"
           }
         }
       }
@@ -1801,6 +1821,16 @@
         }
       }
     },
+    "Local preview · microphone off": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本機預覽 · 麥克風關閉"
+          }
+        }
+      }
+    },
     "Log action details": {
       "localizations": {
         "zh-Hant": {
@@ -1997,6 +2027,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "麥克風就緒"
+          }
+        }
+      }
+    },
+    "MiniMax model suggestions": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MiniMax 推薦模型"
           }
         }
       }
@@ -2321,6 +2361,16 @@
         }
       }
     },
+    "Omni preview": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omni 預覽"
+          }
+        }
+      }
+    },
     "Omni reports success only when the Shortcut's output passes this check.": {
       "localizations": {
         "zh-Hant": {
@@ -2617,6 +2667,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "預覽"
+          }
+        }
+      }
+    },
+    "Preview Omni": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "預覽 Omni"
+          }
+        }
+      }
+    },
+    "Preview could not start. Check Live Activities or stop the current Omni session.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法啟動預覽。請檢查「即時動態」設定，或先停止目前的 Omni 工作階段。"
+          }
+        }
+      }
+    },
+    "Preview started. Check the Dynamic Island.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "預覽已啟動，請查看靈動島。"
           }
         }
       }
@@ -3281,6 +3361,16 @@
         }
       }
     },
+    "Standard (no HomeKit)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "標準版（不含 HomeKit）"
+          }
+        }
+      }
+    },
     "Start Omni": {
       "localizations": {
         "zh-Hant": {
@@ -3561,6 +3651,26 @@
         }
       }
     },
+    "Test without an API key": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不需 API 金鑰即可測試"
+          }
+        }
+      }
+    },
+    "Tests the Dynamic Island without a model or microphone.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不使用模型或麥克風，測試靈動島。"
+          }
+        }
+      }
+    },
     "Text": {
       "localizations": {
         "zh-Hant": {
@@ -3657,6 +3767,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "供應商未回傳任何模型。請手動輸入模型 ID。"
+          }
+        }
+      }
+    },
+    "The provider returned no reply. Check the model and increase Max output tokens if it ran out of tokens.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "供應商未傳回文字。請確認模型；如果用完了輸出額度，可提高最大輸出 token 數。"
           }
         }
       }
@@ -3927,6 +4047,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "未知工具"
+          }
+        }
+      }
+    },
+    "Use Test connection to check your key and model. For voice, choose Universal mode; MiniMax is used for the reply, not for realtime audio.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請用「測試連線」確認金鑰與模型。語音請選擇「通用」模式：MiniMax 負責生成回覆，不直接處理即時音訊。"
           }
         }
       }

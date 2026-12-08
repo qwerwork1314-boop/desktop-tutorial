@@ -5,14 +5,15 @@ import FoundationNetworking
 
 /// Supported AI vendors. Several speak the OpenAI Chat Completions protocol.
 ///
-/// Base URLs are the vendors' documented public endpoints. Omni never ships
-/// default model IDs: the user enters one or picks it from model discovery.
+/// Base URLs are the vendors' documented public endpoints. Models can be
+/// entered manually, discovered, or chosen from documented suggestions.
 public enum ProviderKind: String, Codable, Sendable, Hashable, CaseIterable, Identifiable {
     case openAI
     case anthropic
     case gemini
     case xAI
     case deepSeek
+    case miniMax
     case openRouter
     case ollama
     case customOpenAICompatible
@@ -26,6 +27,7 @@ public enum ProviderKind: String, Codable, Sendable, Hashable, CaseIterable, Ide
         case .gemini: "Google Gemini"
         case .xAI: "xAI Grok"
         case .deepSeek: "DeepSeek"
+        case .miniMax: "MiniMax"
         case .openRouter: "OpenRouter"
         case .ollama: "Ollama"
         case .customOpenAICompatible: "Custom (OpenAI-compatible)"
@@ -47,9 +49,17 @@ public enum ProviderKind: String, Codable, Sendable, Hashable, CaseIterable, Ide
         case .gemini: "https://generativelanguage.googleapis.com/v1beta"
         case .xAI: "https://api.x.ai/v1"
         case .deepSeek: "https://api.deepseek.com/v1"
+        case .miniMax: "https://api.minimax.io/v1"
         case .openRouter: "https://openrouter.ai/api/v1"
         case .ollama: "http://localhost:11434/v1"
         case .customOpenAICompatible: ""
+        }
+    }
+
+    public var suggestedModelIDs: [String] {
+        switch self {
+        case .miniMax: ["MiniMax-M3.1-Flash", "MiniMax-M4", "MiniMax-M3"]
+        default: []
         }
     }
 
@@ -85,6 +95,7 @@ public enum ProviderKind: String, Codable, Sendable, Hashable, CaseIterable, Ide
         case .gemini: URL(string: "https://aistudio.google.com/apikey")
         case .xAI: URL(string: "https://console.x.ai")
         case .deepSeek: URL(string: "https://platform.deepseek.com/api_keys")
+        case .miniMax: URL(string: "https://platform.minimax.io/docs/guides/quickstart-preparation")
         case .openRouter: URL(string: "https://openrouter.ai/settings/keys")
         case .ollama: URL(string: "https://ollama.com/download")
         case .customOpenAICompatible: nil

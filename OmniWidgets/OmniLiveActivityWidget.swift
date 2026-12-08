@@ -93,7 +93,9 @@ private struct PhaseHeadline: View {
             Text(state.phase.title)
                 .font(.headline)
                 .foregroundStyle(.white)
-                .contentTransition(.opacity)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .contentTransition(.identity)
             if state.phase == .executingTool, let tool = state.toolName {
                 Text(tool)
                     .font(.caption)

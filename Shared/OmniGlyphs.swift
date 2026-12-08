@@ -23,16 +23,19 @@ struct OmniOrbGlyph: View {
                 )
                 .blendMode(.plusLighter)
             if showsSymbol {
-                Image(systemName: phase.symbolName)
-                    .font(.system(size: 500, weight: .bold))
-                    .minimumScaleFactor(0.01)
-                    .padding(6)
-                    .foregroundStyle(.white)
-                    .shadow(color: .black.opacity(0.35), radius: 1)
-                    .contentTransition(.symbolEffect(.replace))
+                GeometryReader { proxy in
+                    let side = min(proxy.size.width, proxy.size.height)
+                    Image(systemName: phase.symbolName)
+                        .font(.system(size: max(1, side * 0.44), weight: .bold))
+                        .foregroundStyle(.white)
+                        .shadow(color: .black.opacity(0.35), radius: 1)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                .accessibilityHidden(true)
             }
         }
         .aspectRatio(1, contentMode: .fit)
+        .clipShape(Circle())
         .overlay(
             Circle().strokeBorder(phase == .failed ? Color.red : Color.white.opacity(0.25), lineWidth: 1)
         )
@@ -50,7 +53,7 @@ struct WaveformBarsGlyph: View {
         GeometryReader { proxy in
             let count = max(levels.count, 1)
             let spacing = proxy.size.width * 0.35 / CGFloat(count)
-            let barWidth = max(2, (proxy.size.width - spacing * CGFloat(count - 1)) / CGFloat(count))
+            let barWidth = max(0, min(proxy.size.height, (proxy.size.width - spacing * CGFloat(count - 1)) / CGFloat(count)))
             HStack(alignment: .center, spacing: spacing) {
                 ForEach(Array(levels.enumerated()), id: \.offset) { _, level in
                     let clamped = min(max(level, 0.06), 1)
@@ -61,6 +64,7 @@ struct WaveformBarsGlyph: View {
             .frame(width: proxy.size.width, height: proxy.size.height)
             .foregroundStyle(theme.linearGradient)
             .opacity(active ? 1 : 0.45)
+            .clipped()
         }
     }
 }

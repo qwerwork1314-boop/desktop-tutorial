@@ -23,6 +23,11 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Check expected signing capabilities
+        run: |
+          python3 scripts/check-entitlements.py Omni.ipa Config/Omni.entitlements Config/OmniWidgets.entitlements
+          python3 scripts/check-entitlements.py Omni-HomeKit.ipa Config/Omni-HomeKit.entitlements Config/OmniWidgets.entitlements
+          python3 scripts/check-entitlements.py Omni-SideButton-restricted.ipa Config/Omni-SideButton.entitlements Config/OmniWidgets.entitlements
       - name: swift test
         run: swift test --package-path Packages/OmniKit
 

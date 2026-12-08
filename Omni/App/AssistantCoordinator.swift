@@ -39,6 +39,8 @@ final class AssistantCoordinator {
     let voice = VoiceSessionController()
     let text = TextSessionController()
 
+    private var isStartingIslandPreview = false
+
     private init() {}
 
     var phase: AssistantPhase {
@@ -50,6 +52,7 @@ final class AssistantCoordinator {
     /// Hardware-button / control entry point. Pressing again while a session
     /// is listening stops it (press-to-talk, press-to-stop).
     func activateVoiceSession(source: ActivationSource) async {
+        guard !isStartingIslandPreview else { return }
         PerformanceMonitor.shared.beginActivation(source: source.rawValue)
         PerformanceMonitor.shared.mark(.intentReceived)
         Haptics.activation()
@@ -65,6 +68,32 @@ final class AssistantCoordinator {
         text.cancel()
         presentation = .voice
         await voice.start(source: source)
+    }
+
+    /// Local smoke test of the widget from the same hardware/Shortcuts path.
+    /// No model, microphone, personal data or network is involved.
+    func previewDynamicIsland() async -> Bool {
+        guard !isStartingIslandPreview, !voice.isActive, !text.isRunning,
+              !liveActivity.isRunning else { return false }
+        isStartingIslandPreview = true
+        defer { isStartingIslandPreview = false }
+        let sessionID = UUID().uuidString
+        let started = await liveActivity.start(
+            sessionID: sessionID,
+            modelName: String(localized: "Omni preview"),
+            micActive: false,
+            preferences: .init(showTranscript: true, showModelName: true)
+        )
+        guard started else { return false }
+        liveActivity.update {
+            $0.phase = .thinking
+            $0.detail = String(localized: "Local preview · microphone off")
+        }
+        Task {
+            try? await Task.sleep(for: .seconds(20))
+            await liveActivity.endPreview(sessionID: sessionID)
+        }
+        return true
     }
 
     func presentTextSession(conversation: UUID? = nil) {
@@ -115,7 +144,7 @@ final class AssistantCoordinator {
         let retention = SettingsStore.shared.settings.privacy.retentionDays
         PersistenceController.shared.applyRetention(days: retention)
         // A Live Activity left over from a previous process with no session behind it.
-        if !voice.isActive && !text.isRunning && !liveActivity.isRunning {
+        if !isStartingIslandPreview && !voice.isActive && !text.isRunning && !liveActivity.isRunning {
             Task { await liveActivity.endAll(immediately: true) }
         }
     }

@@ -3,7 +3,7 @@ import Foundation
 import FoundationNetworking
 #endif
 
-/// OpenAI Chat Completions protocol: OpenAI, xAI, DeepSeek, OpenRouter,
+/// OpenAI Chat Completions protocol: OpenAI, xAI, DeepSeek, MiniMax, OpenRouter,
 /// Ollama (`/v1`) and custom OpenAI-compatible gateways.
 public struct OpenAIChatProvider: LLMProvider {
     public let profile: ProviderProfile
@@ -31,12 +31,12 @@ public struct OpenAIChatProvider: LLMProvider {
         guard !profile.modelID.isEmpty else { throw ProviderError.missingModel }
         var body: [String: JSONValue] = [
             "model": .string(profile.modelID),
-            "messages": .array(Self.encodeMessages(systemPrompt: request.systemPrompt, messages: request.messages)),
+            "messages": .array(Self.encodeMessages(systemPrompt: request.systemPrompt, messages: request.messages, miniMaxScope: miniMaxScope)),
             "stream": .bool(request.stream),
         ]
         let tokenKey = profile.kind == .openAI ? "max_completion_tokens" : "max_tokens"
         body[tokenKey] = .number(Double(request.maxOutputTokens))
-        if request.stream, profile.kind != .ollama, profile.kind != .customOpenAICompatible {
+        if request.stream, profile.kind != .ollama, profile.kind != .customOpenAICompatible, profile.kind != .miniMax {
             body["stream_options"] = ["include_usage": true]
         }
         if !request.tools.isEmpty, profile.supportsTools {
@@ -66,7 +66,18 @@ public struct OpenAIChatProvider: LLMProvider {
         return .object(body)
     }
 
-    static func encodeMessages(systemPrompt: String, messages: [LLMMessage]) -> [JSONValue] {
+    private var miniMaxScope: String? {
+        guard profile.kind == .miniMax, let url = try? profile.normalizedBaseURL() else { return nil }
+        return "\(profile.id.uuidString)|\(url.absoluteString)|\(profile.modelID)"
+    }
+
+    fileprivate static func miniMaxHistory(reasoning: String, scope: String) -> LLMStreamEvent {
+        .nativeContent(NativeContent(wireProtocol: .openAIChatCompletions, payload: [
+            "minimax_scope": .string(scope), "reasoning_content": .string(reasoning),
+        ]))
+    }
+
+    static func encodeMessages(systemPrompt: String, messages: [LLMMessage], miniMaxScope: String? = nil) -> [JSONValue] {
         var out: [JSONValue] = []
         if !systemPrompt.isEmpty {
             out.append(["role": "system", "content": .string(systemPrompt)])
@@ -93,6 +104,12 @@ public struct OpenAIChatProvider: LLMProvider {
                 var entry: [String: JSONValue] = ["role": "assistant"]
                 let text = message.text
                 entry["content"] = text.isEmpty ? .null : .string(text)
+                if let miniMaxScope, let native = message.nativeContent,
+                   native.wireProtocol == .openAIChatCompletions,
+                   native.payload["minimax_scope"]?.stringValue == miniMaxScope,
+                   let reasoning = native.payload["reasoning_content"]?.stringValue {
+                    entry["reasoning_content"] = .string(reasoning)
+                }
                 if !message.toolCalls.isEmpty {
                     entry["tool_calls"] = .array(message.toolCalls.map { call in
                         [
@@ -129,7 +146,7 @@ public struct OpenAIChatProvider: LLMProvider {
                     let urlRequest = try authorizedRequest(url: base.appendingPathComponent("chat/completions"), body: body)
                     if request.stream {
                         var parser = SSEParser()
-                        var accumulator = OpenAIStreamAccumulator()
+                        var accumulator = OpenAIStreamAccumulator(miniMaxScope: miniMaxScope)
                         let lines = try await transport.lines(for: urlRequest)
                         for try await line in lines {
                             try Task.checkCancellation()
@@ -144,7 +161,7 @@ public struct OpenAIChatProvider: LLMProvider {
                     } else {
                         let (data, response) = try await transport.data(for: urlRequest)
                         try ensureSuccess(data, response)
-                        for out in try Self.parseCompletion(data) { continuation.yield(out) }
+                        for out in try Self.parseCompletion(data, miniMaxScope: miniMaxScope) { continuation.yield(out) }
                     }
                     continuation.finish()
                 } catch is CancellationError {
@@ -157,7 +174,7 @@ public struct OpenAIChatProvider: LLMProvider {
         }
     }
 
-    static func parseCompletion(_ data: Data) throws -> [LLMStreamEvent] {
+    static func parseCompletion(_ data: Data, miniMaxScope: String? = nil) throws -> [LLMStreamEvent] {
         let json = try JSONValue.parse(data: data)
         if let message = json["error"]?["message"]?.stringValue { throw ProviderError.provider(message) }
         guard let choice = json["choices"]?[0] else { throw ProviderError.decoding("Missing choices") }
@@ -165,6 +182,7 @@ public struct OpenAIChatProvider: LLMProvider {
         let message = choice["message"]
         if let reasoning = message?["reasoning_content"]?.stringValue ?? message?["reasoning"]?.stringValue, !reasoning.isEmpty {
             events.append(.reasoningDelta(reasoning))
+            if let miniMaxScope { events.append(miniMaxHistory(reasoning: reasoning, scope: miniMaxScope)) }
         }
         if let content = message?["content"]?.stringValue, !content.isEmpty {
             events.append(.textDelta(content))
@@ -217,6 +235,12 @@ struct OpenAIStreamAccumulator {
     private var stopReason: LLMStopReason?
     private var emittedCalls = false
     private var done = false
+    let miniMaxScope: String?
+    private var miniMaxReasoning = ""
+
+    init(miniMaxScope: String? = nil) {
+        self.miniMaxScope = miniMaxScope
+    }
 
     mutating func handle(data: String) throws -> [LLMStreamEvent] {
         let trimmed = data.trimmingCharacters(in: .whitespaces)
@@ -239,6 +263,7 @@ struct OpenAIStreamAccumulator {
             let delta = choice["delta"]
             if let reasoning = delta?["reasoning_content"]?.stringValue ?? delta?["reasoning"]?.stringValue, !reasoning.isEmpty {
                 events.append(.reasoningDelta(reasoning))
+                if miniMaxScope != nil { miniMaxReasoning += reasoning }
             }
             if let content = delta?["content"]?.stringValue, !content.isEmpty {
                 events.append(.textDelta(content))
@@ -269,6 +294,9 @@ struct OpenAIStreamAccumulator {
             }
         }
         if let usage { events.append(.usage(usage)) }
+        if let miniMaxScope, !miniMaxReasoning.isEmpty {
+            events.append(OpenAIChatProvider.miniMaxHistory(reasoning: miniMaxReasoning, scope: miniMaxScope))
+        }
         let reason = stopReason ?? (calls.isEmpty ? .endTurn : .toolUse)
         events.append(.finished(calls.isEmpty ? reason : .toolUse))
         return events

@@ -50,10 +50,10 @@ frameworks, accessibility tricks or background microphone access.
 - Separate models for text, voice, realtime voice, background Shortcut
   requests and speech. API keys are stored in the Keychain.
 
-**Actions (real, verified where iOS allows)**
+**Actions**
 - Timers and alarms (AlarmKit), reminders and calendar events (EventKit),
   contacts lookup, phone calls, Messages and Mail compose sheets, music
-  playback and control, HomeKit accessories and scenes, opening apps and web
+  playback and control, optional HomeKit accessories and scenes, opening apps and web
   pages, web search, clipboard, screen brightness, device status.
 - **Shortcut tools**: register your own Shortcuts (Wi-Fi, Bluetooth, Focus, Low
   Power Mode, VPN, volume, anything) with a schema, risk level, confirmation
@@ -80,7 +80,9 @@ Omni measures them itself (Settings › Performance).
 
 ## Install
 
-You need an iPhone with iOS 26 and an API key for at least one provider.
+You need an iPhone with iOS 26. The **Preview Omni** shortcut tests the Action
+Button and Dynamic Island without an API key. Voice and chat require a model
+provider. The standard IPA does not include HomeKit; it has a separate build.
 
 - **On Windows:** download the `Omni-ipa` artifact from GitHub Actions and
   install it with Sideloadly or SideStore using a free Apple ID (re-sign every 7

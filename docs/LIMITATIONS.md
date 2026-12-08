@@ -41,10 +41,9 @@ in the background).
 | Live Activities / Dynamic Island | none (Info.plist `NSSupportsLiveActivities`) | ✅ | ✅ |
 | AlarmKit | none (usage description) | ✅ | ✅ |
 | Speech, microphone, EventKit, Contacts, MediaPlayer | none (usage descriptions) | ✅ | ✅ |
-| HomeKit | `com.apple.developer.homekit` | ⚠️ Usually kept by sideloading tools, but this depends on the tool and the account. Requires physical device verification. | ✅ |
+| HomeKit | `com.apple.developer.homekit` | Not included in standard Omni.ipa. | Separate HomeKit build; requires a matching profile. |
 | Side Button assistant | `com.apple.developer.side-button-access.allow` | ❌ Not available. Apple grants it per app. | Only if Apple grants it to your App ID, in supported regions. |
 
 Omni does not claim that free provisioning supports any capability that needs
-additional Apple authorization. If a sideloading tool strips the HomeKit
-entitlement, the Home tools report that access is unavailable; everything else
-keeps working.
+additional Apple authorization. The standard build omits both HomeKit and
+Side Button entitlements, and does not register native HomeKit tools.

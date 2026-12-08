@@ -78,6 +78,14 @@ jobs:
             -derivedDataPath "$DERIVED" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
 
+      - name: Build HomeKit variant (unsigned)
+        run: |
+          scripts/ci-xcodebuild.sh device-homekit \
+            -project Omni.xcodeproj -scheme Omni -configuration HomeKit \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$DERIVED" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+
       - name: Build Side Button variant (restricted entitlement, unsigned)
         run: |
           scripts/ci-xcodebuild.sh device-sidebutton \
@@ -90,10 +98,11 @@ jobs:
         run: |
           P="$DERIVED/Build/Products"
           scripts/package-ipa.sh "$P/Release-iphoneos/Omni.app" Config/Omni.entitlements dist/Omni.ipa
+          scripts/package-ipa.sh "$P/HomeKit-iphoneos/Omni.app" Config/Omni-HomeKit.entitlements dist/Omni-HomeKit.ipa
           scripts/package-ipa.sh "$P/SideButton-iphoneos/Omni.app" Config/Omni-SideButton.entitlements dist/Omni-SideButton-restricted.ipa
           echo "App Intents metadata:"
           ls "$P/Release-iphoneos/Omni.app/Metadata.appintents" || true
-          shasum -a 256 dist/*.ipa | tee dist/SHA256SUMS.txt
+          (cd dist && shasum -a 256 Omni.ipa > SHA256SUMS.txt)
 
       - name: Upload sideloadable IPA
         uses: actions/upload-artifact@v4
@@ -102,6 +111,14 @@ jobs:
           path: |
             dist/Omni.ipa
             dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload HomeKit IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Omni-HomeKit-ipa
+          path: dist/Omni-HomeKit.ipa
           if-no-files-found: error
           retention-days: 30
 

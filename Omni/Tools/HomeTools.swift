@@ -1,3 +1,4 @@
+#if OMNI_HOMEKIT
 import Foundation
 import HomeKit
 import OmniKit
@@ -232,3 +233,4 @@ struct RunSceneTool: AgentTool {
         return .success("Ran “\(ran)”")
     }
 }
+#endif

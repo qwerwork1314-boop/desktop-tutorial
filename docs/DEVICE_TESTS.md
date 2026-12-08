@@ -80,3 +80,12 @@ own iPhone (process start → intent, intent → voice screen, audio session,
 listening, first transcript, request, first token, first spoken audio, and
 end-of-speech → first spoken word). Each milestone is also emitted as an
 `os_signpost` (subsystem `Omni`, category `Activation`) for Instruments.
+
+
+## Standard IPA: offline activation smoke test
+
+- [ ] Install the freshly built standard `Omni.ipa` using a free Personal Team; open it once.
+- [ ] Without configuring a model or granting microphone permission, bind **Preview Omni** to the Action Button and long-press it.
+- [ ] Verify the Dynamic Island or Lock Screen shows Omni and no microphone recording indicator appears. On an awake phone the preview is scheduled to end in 20 seconds; confirm dismissal on the device.
+- [ ] Stop the preview, start a real session with a configured provider, and confirm the old preview timer does not stop the new session.
+- [ ] In the standard build, confirm no Home permissions row or HomeKit tools appear. Test the separate HomeKit configuration on a device with a matching profile.

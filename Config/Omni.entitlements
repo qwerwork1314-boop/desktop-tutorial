@@ -1,14 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!--
-  Standard (sideloadable) build.
-  Only capabilities that Apple lists as available to a free Personal Team are
-  declared here. Live Activities, App Intents, App Shortcuts, Controls,
-  AlarmKit, EventKit, Contacts, Speech and the microphone need no entitlement.
--->
 <plist version="1.0">
-<dict>
-	<key>com.apple.developer.homekit</key>
-	<true/>
-</dict>
+<dict/>
 </plist>

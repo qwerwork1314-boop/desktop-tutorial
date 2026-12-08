@@ -3,8 +3,20 @@ import SwiftUI
 /// How to start Omni from hardware buttons, controls and Siri — and what iOS
 /// does not allow.
 struct HardwareButtonGuideView: View {
+    @Environment(AssistantCoordinator.self) private var coordinator
+    @State private var previewFailed = false
+
     var body: some View {
         List {
+            Section("Test without an API key") {
+                Button {
+                    Task { previewFailed = !(await coordinator.previewDynamicIsland()) }
+                } label: {
+                    Label("Preview Omni", systemImage: "capsule.fill")
+                }
+                Text("Assign Preview Omni in Settings › Action Button › Shortcut. Long-press the Action Button, then look at the Dynamic Island. The preview uses no microphone or model and is scheduled to end after 20 seconds.")
+                Text("After the preview works, switch the shortcut to Start Omni and configure a model to use voice.")
+            }
             Section {
                 step(1, "Open the iOS Settings app › Action Button.")
                 step(2, "Swipe to “Controls” and choose Omni › Start Omni — or swipe to “Shortcut” and choose Omni › Start Omni.")
@@ -63,6 +75,9 @@ struct HardwareButtonGuideView: View {
             }
         }
         .navigationTitle("Activation")
+        .alert("Preview could not start. Check Live Activities or stop the current Omni session.", isPresented: $previewFailed) {
+            Button("OK", role: .cancel) {}
+        }
     }
 
     private func step(_ number: Int, _ text: LocalizedStringKey) -> some View {

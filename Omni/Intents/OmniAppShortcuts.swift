@@ -14,6 +14,12 @@ struct OmniAppShortcuts: AppShortcutsProvider {
             systemImageName: "waveform.circle.fill"
         )
         AppShortcut(
+            intent: PreviewOmniIslandIntent(),
+            phrases: ["Preview \(.applicationName)"],
+            shortTitle: "Preview Omni",
+            systemImageName: "capsule.fill"
+        )
+        AppShortcut(
             intent: AskOmniIntent(),
             phrases: [
                 "Ask \(.applicationName)",

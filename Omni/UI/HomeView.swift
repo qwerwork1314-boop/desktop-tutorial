@@ -133,13 +133,16 @@ struct TipsCard: View {
     }
 
     private var tips: [LocalizedStringKey] {
-        [
+        var tips: [LocalizedStringKey] = [
             "“Set a timer for 12 minutes for the pasta.”",
             "“What's on my calendar tomorrow?”",
             "“Remind me to buy milk when I get home tonight at 7.”",
             "“Text Alex that I'm running 10 minutes late.”",
-            "“Turn off the living room lights.”",
             "“幫我設定明天早上七點的鬧鐘。”",
         ]
+        #if OMNI_HOMEKIT
+        tips.append("“Turn off the living room lights.”")
+        #endif
+        return tips
     }
 }

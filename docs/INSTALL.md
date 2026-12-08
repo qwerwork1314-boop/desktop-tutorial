@@ -23,13 +23,13 @@ runner and gives you an `.ipa` to sideload.
 | App Intents, Action Button, Siri phrases, Controls | ✅ | ✅ |
 | Live Activities / Dynamic Island | ✅ | ✅ |
 | Microphone, speech, AlarmKit, Calendars, Reminders, Contacts, Music | ✅ | ✅ |
-| HomeKit (`com.apple.developer.homekit`) | ⚠️ Not guaranteed; depends on the tool and account. **Requires physical device verification.** If it is stripped, Home tools report that access is unavailable. | ✅ |
+| HomeKit (`com.apple.developer.homekit`) | Not included in standard Omni.ipa. | Separate Omni-HomeKit IPA; requires a matching HomeKit-enabled profile. |
 | Side Button assistant (`com.apple.developer.side-button-access.allow`) | ❌ Never. Apple grants it per app. | Only if Apple granted it to your App ID, and only in supported regions (Japan). |
 | TestFlight / App Store | ❌ | ✅ (App Review decides) |
 
-Omni does **not** use any capability that needs Apple's approval in the
-standard build. The only restricted entitlement lives in the separate
-`SideButton` configuration (section 5).
+The standard build requests neither HomeKit nor Side Button access.
+HomeKit tools and the Home permission row are compiled only in the separate
+`HomeKit` and `SideButton` configurations.
 
 The app and its widget extension do not share an App Group, so sideloading
 tools do not need to register one.
@@ -48,8 +48,8 @@ Every push runs `.github/workflows/ios.yml`:
    (`.github/workflows/ios-build.yml` holds the steps):
    - installs XcodeGen and generates `Omni.xcodeproj` from `project.yml`;
    - runs the OmniKit tests again on macOS;
-   - builds the app for the iOS Simulator (Debug), for iPhone (Release) and the
-     Side Button variant;
+   - builds the iOS Simulator (Debug) and three iPhone configurations:
+     standard (Release), HomeKit, and restricted SideButton;
    - packages the device builds as `.ipa` files (checking that the widget
      extension and the Traditional Chinese resources are inside) and uploads them.
 
@@ -117,7 +117,7 @@ its current documentation. Then:
 4. Refresh Omni in SideStore within 7 days.
 
 The same free-account limits apply (3 apps, 10 App IDs per week, 7-day expiry,
-HomeKit not guaranteed, no Side Button).
+no HomeKit in the standard build, no Side Button).
 
 ## 4. Build and sign with Xcode (Mac, free or paid account)
 
@@ -141,7 +141,8 @@ you need it without XcodeGen.
    or **Release**). Do not select the **SideButton** configuration unless
    section 5 applies to you: it will fail to sign.
 
-To sign the CI-built IPA with a **paid** account instead, use any re-signing tool
+For HomeKit, use the separate **Omni-HomeKit-ipa** artifact or the **HomeKit**
+configuration in Xcode. To sign this variant, use a re-signing tool
 with your development or ad hoc provisioning profile. The profile's App ID must
 include HomeKit if you want the Home tools. Signing material (`.p12`,
 `.mobileprovision`, `.cer`) is listed in `.gitignore`. Never commit it, and
@@ -167,6 +168,18 @@ issues it per App ID on request.
   entitlement and does not need it. Without it, use the Action Button.
 
 ## 6. First-run setup on the iPhone
+
+**Test the hardware entry point before setting up a model.** Open Omni once
+after install. In iOS **Settings › Action Button › Shortcut**, assign
+**Preview Omni** (繁體中文：「預覽 Omni」) and press and hold the **left** Action Button.
+Look for Omni in the Dynamic Island, then lock the screen during the 20-second
+preview to check the Lock Screen. The preview does not use the microphone,
+network, or API key. This only tests activation and the display, not voice.
+If the preview cannot start, ensure Live Activities are enabled for Omni and
+stop any existing Omni session, then retry. The OS decides whether the island
+is compact or expanded. After testing, switch the Action Button back to
+**Start Omni** to use voice.
+
 
 1. **Add a model provider.** Settings › Models & providers › **+**. Choose OpenAI,
    Anthropic, Google Gemini, xAI, DeepSeek, OpenRouter, Ollama or a custom

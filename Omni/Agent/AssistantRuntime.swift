@@ -41,7 +41,7 @@ enum AssistantRuntime {
 
     static func builtInTools(settings: OmniSettings) -> [any AgentTool] {
         let policy = URLSafetyPolicy(allowedAppSchemes: Set(settings.appLaunchers.filter(\.isEnabled).compactMap(\.scheme)))
-        return [
+        var tools: [any AgentTool] = [
             DeviceStatusTool(),
             BrightnessTool(),
             OpenWebPageTool(policy: policy),
@@ -64,10 +64,11 @@ enum AssistantRuntime {
             ComposeEmailTool(),
             MusicControlTool(),
             PlayMusicTool(),
-            ListHomeTool(),
-            ControlAccessoryTool(),
-            RunSceneTool(),
         ]
+        #if OMNI_HOMEKIT
+        tools += [ListHomeTool(), ControlAccessoryTool(), RunSceneTool()]
+        #endif
+        return tools
     }
 
     static func registry() -> ToolRegistry {

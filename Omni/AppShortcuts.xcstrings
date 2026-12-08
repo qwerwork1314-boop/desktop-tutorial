@@ -49,6 +49,18 @@
         }
       }
     },
+    "Preview ${applicationName}": {
+      "localizations": {
+        "zh-Hant": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "預覽${applicationName}"
+            ]
+          }
+        }
+      }
+    },
     "Start ${applicationName}": {
       "localizations": {
         "zh-Hant": {

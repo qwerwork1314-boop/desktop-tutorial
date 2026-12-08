@@ -39,7 +39,7 @@ struct ProvidersView: View {
             Section("Add provider") {
                 ForEach(ProviderKind.allCases) { kind in
                     Button {
-                        editing = ProviderProfile(name: kind.displayName, kind: kind)
+                        editing = ProviderProfile(name: kind.displayName, kind: kind, modelID: kind.suggestedModelIDs.first ?? "", maxOutputTokens: kind == .miniMax ? 4096 : 1024)
                     } label: {
                         Label(kind.displayName, systemImage: "plus.circle")
                     }
@@ -112,12 +112,23 @@ struct ProviderEditorView: View {
                     TextField("Model ID", text: $draft.modelID)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                    Button {
-                        Task { await discoverModels() }
-                    } label: {
-                        if loadingModels { ProgressView() } else { Image(systemName: "list.bullet.rectangle") }
+                    if draft.kind == .miniMax {
+                        Menu {
+                            ForEach(draft.kind.suggestedModelIDs, id: \.self) { modelID in
+                                Button(modelID) { draft.modelID = modelID }
+                            }
+                        } label: {
+                            Image(systemName: "list.bullet.rectangle")
+                        }
+                        .accessibilityLabel(Text("MiniMax model suggestions"))
+                    } else {
+                        Button {
+                            Task { await discoverModels() }
+                        } label: {
+                            if loadingModels { ProgressView() } else { Image(systemName: "list.bullet.rectangle") }
+                        }
+                        .accessibilityLabel(Text("Discover models"))
                     }
-                    .accessibilityLabel(Text("Discover models"))
                 }
                 if let modelError {
                     Text(modelError).font(.footnote).foregroundStyle(.red)
@@ -125,7 +136,11 @@ struct ProviderEditorView: View {
             } header: {
                 Text("Model")
             } footer: {
-                Text("Enter the exact model ID from your provider, or tap the list button to load the models your key can use.")
+                if draft.kind == .miniMax {
+                    Text("Use Test connection to check your key and model. For voice, choose Universal mode; MiniMax is used for the reply, not for realtime audio.")
+                } else {
+                    Text("Enter the exact model ID from your provider, or tap the list button to load the models your key can use.")
+                }
             }
 
             Section("Generation") {
@@ -345,7 +360,7 @@ struct ProviderEditorView: View {
             let request = LLMRequest(
                 systemPrompt: "Reply with exactly: OK",
                 messages: [.user("Connection test")],
-                maxOutputTokens: max(64, min(draft.maxOutputTokens, 256)),
+                maxOutputTokens: max(64, min(draft.maxOutputTokens, draft.kind == .miniMax ? 2048 : 256)),
                 reasoningEffort: draft.reasoningEffort,
                 temperature: draft.temperature,
                 stream: draft.streaming
@@ -354,6 +369,11 @@ struct ProviderEditorView: View {
             let elapsed = clock.now - start
             let ms = Int(Double(elapsed.components.seconds) * 1000 + Double(elapsed.components.attoseconds) / 1e15)
             let reply = completion.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !reply.isEmpty else {
+                testSucceeded = false
+                testResult = String(localized: "The provider returned no reply. Check the model and increase Max output tokens if it ran out of tokens.")
+                return
+            }
             testSucceeded = true
             testResult = String(localized: "Connected in \(ms) ms (measured now). Reply: \(String(reply.prefix(60)))")
         } catch {
