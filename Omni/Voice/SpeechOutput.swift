@@ -29,6 +29,7 @@ final class SpeechOutput {
     var onFirstAudio: (() -> Void)?
     /// All queued speech has been synthesized and played.
     var onFinished: (() -> Void)?
+    var onError: ((Error) -> Void)?
 
     private(set) var isSpeaking = false
 
@@ -58,7 +59,7 @@ final class SpeechOutput {
 
     /// Called when the engine's playback queue drains.
     func playbackDrained() {
-        guard worker == nil, queue.isEmpty, isSpeaking else { return }
+        guard worker == nil, queue.isEmpty, isSpeaking, !audio.hasPendingPlayback else { return }
         isSpeaking = false
         onFinished?()
     }
@@ -78,12 +79,20 @@ final class SpeechOutput {
                         } catch is CancellationError {
                             throw CancellationError()
                         } catch {
+                            try Task.checkCancellation()
+                            guard self.generation == currentGeneration else { throw CancellationError() }
+                            if profile.kind == .miniMax {
+                                self.onError?(error)
+                                self.queue.removeAll()
+                                break
+                            }
                             self.logger.error("Remote speech failed, using on-device voice: \(error.localizedDescription, privacy: .public)")
                             try await self.renderSystem(sentence, generation: currentGeneration)
                         }
                     }
                 } catch {
-                    break
+                    guard !Task.isCancelled, self.generation == currentGeneration else { break }
+                    self.onError?(error)
                 }
             }
             guard let self, self.generation == currentGeneration else { return }
@@ -142,6 +151,38 @@ final class SpeechOutput {
     // MARK: Provider voices (OpenAI-compatible /audio/speech)
 
     private func renderRemote(_ text: String, profile: ProviderProfile, credentials: ProviderCredentials, generation currentGeneration: Int) async throws {
+        if profile.kind == .miniMax {
+            let mp3 = try await MiniMaxSpeechClient.synthesize(
+                text, voiceID: profile.voiceName, credentials: credentials, timeout: profile.timeoutSeconds, baseURL: profile.baseURL
+            )
+            try Task.checkCancellation()
+            guard generation == currentGeneration else { throw CancellationError() }
+
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID()).mp3")
+            defer { try? FileManager.default.removeItem(at: url) }
+            try mp3.write(to: url)
+            let file = try AVAudioFile(forReading: url)
+            let capacity = AVAudioFrameCount(max(1, file.processingFormat.sampleRate / 10))
+            var scheduled = false
+            while true {
+                try Task.checkCancellation()
+                guard generation == currentGeneration else { throw CancellationError() }
+                guard let pcm = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: capacity) else {
+                    throw ProviderError.decoding("Could not allocate MiniMax playback buffer.")
+                }
+                try file.read(into: pcm)
+                guard pcm.frameLength > 0 else { break }
+                audio.schedule(anyFormat: pcm)
+                scheduled = true
+                if let onFirstAudio {
+                    self.onFirstAudio = nil
+                    onFirstAudio()
+                }
+                await Task.yield()
+            }
+            guard scheduled else { throw ProviderError.decoding("Empty MiniMax MP3.") }
+            return
+        }
         guard !profile.voiceName.isEmpty, !profile.modelID.isEmpty else {
             throw ProviderError.unsupported("Set a speech model and voice name for the speech provider.")
         }

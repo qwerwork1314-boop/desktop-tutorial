@@ -184,6 +184,10 @@ struct VoiceSessionView: View {
                 .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .padding(.horizontal, 20)
             }
+            if voice.canInterruptReply {
+                Button("Interrupt reply", systemImage: "hand.raised") { voice.interruptReply() }
+                    .buttonStyle(.bordered)
+            }
             HStack(spacing: 28) {
                 Button {
                     showKeyboard.toggle()

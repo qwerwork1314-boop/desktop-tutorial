@@ -170,6 +170,13 @@ struct ProviderEditorView: View {
                 Toggle("Supports tools (device actions)", isOn: $draft.supportsTools)
             }
 
+            if draft.kind == .miniMax {
+                Section("MiniMax speech") {
+                    TextField("MiniMax voice ID", text: $draft.voiceName)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                }
+            }
             if draft.kind.supportsRealtimeVoice || draft.kind.supportsSpeechEndpoint {
                 Section {
                     TextField("Voice name", text: $draft.voiceName)

@@ -113,19 +113,24 @@ final class VoiceSessionController {
         mode = settings.voice.mode
         let chosen: ProviderProfile
         do {
-            chosen = try AssistantRuntime.profile(for: mode == .realtime ? .realtime : .voice)
-        } catch {
-            if mode == .realtime, let fallback = try? AssistantRuntime.profile(for: .voice) {
-                mode = .universal
-                chosen = fallback
-                addNotice(String(localized: "Realtime voice is not set up; using Universal voice mode."))
+            if mode == .realtime,
+               let realtimeProfile = try? AssistantRuntime.profile(for: .realtime),
+               realtimeProfile.kind.supportsRealtimeVoice {
+                chosen = realtimeProfile
             } else {
-                await fail(error.localizedDescription)
-                return false
+                if mode == .realtime {
+                    mode = .universal
+                    addNotice(String(localized: "Realtime voice is not set up; using Universal voice mode."))
+                }
+                do {
+                    chosen = try AssistantRuntime.profile(for: .voice)
+                } catch {
+                    chosen = try AssistantRuntime.profile(for: .text)
+                    addNotice(String(localized: "Voice is using your Text chat model."))
+                }
             }
-        }
-        if mode == .realtime, !chosen.kind.supportsRealtimeVoice {
-            await fail(String(localized: "\(chosen.name) does not offer a realtime voice API. Choose Universal voice mode or an OpenAI-compatible realtime provider."))
+        } catch {
+            await fail(String(localized: "Set a working Voice conversation or Text chat model in Settings › Default models. \(error.localizedDescription)"))
             return false
         }
         profile = chosen
@@ -340,6 +345,9 @@ final class VoiceSessionController {
             speech.engine = .provider(speechProfile, SettingsStore.shared.credentials(for: speechProfile))
         }
         speech.onFinished = { [weak self] in self?.handleSpeechFinished() }
+        speech.onError = { [weak self] error in
+            self?.addNotice(error.localizedDescription)
+        }
     }
 
     private func handleInputLevel(decibels: Float, milliseconds: Double) {
@@ -361,18 +369,18 @@ final class VoiceSessionController {
                 endUserTurn()
             }
         case .speaking, .thinking, .executingTool:
-            guard settings.voice.bargeIn, speech.isSpeaking else {
+            guard settings.voice.bargeIn, !interrupted, currentToolName == nil, speech.isSpeaking, audio.hasPendingPlayback else {
                 bargeInMilliseconds = 0
                 return
             }
             // Echo cancellation removes most of Omni's own voice; require a
             // clearly louder, sustained signal before treating it as speech.
-            let threshold = max(vad.noiseFloorDB + 20, -38)
+            let threshold = max(vad.noiseFloorDB + 24, -32)
             if decibels > threshold {
                 bargeInMilliseconds += milliseconds
-                if bargeInMilliseconds >= 280 { bargeIn() }
+                if bargeInMilliseconds >= 350 { bargeIn() }
             } else {
-                bargeInMilliseconds = max(0, bargeInMilliseconds - milliseconds / 2)
+                bargeInMilliseconds = 0
             }
         default:
             break
@@ -469,7 +477,7 @@ final class VoiceSessionController {
 
     // MARK: Universal mode: listening
 
-    private func beginListening(_ mode: TurnMode) {
+    private func beginListening(_ mode: TurnMode, resetIdle: Bool = true) {
         guard isActive, self.mode == .universal, !interrupted else { return }
         turnMode = mode
         liveTranscript = ""
@@ -487,7 +495,7 @@ final class VoiceSessionController {
             return
         }
         micActive = true
-        lastSpeechAt = .now
+        if resetIdle { lastSpeechAt = .now }
         PerformanceMonitor.shared.mark(.firstMicBuffer)
         if settings.voice.feedbackTones { Haptics.listening() }
         setPhase(mode == .confirmation ? .awaitingConfirmation : .listening,
@@ -516,7 +524,11 @@ final class VoiceSessionController {
         } else {
             logger.error("Recognition failed: \(error.localizedDescription, privacy: .public)")
             addNotice(String(localized: "Speech recognition stopped: \(error.localizedDescription)"))
-            beginListening(turnMode)
+            let id = sessionID
+            Task { [weak self] in
+                guard let self, self.isActive, self.sessionID == id else { return }
+                await self.fail(String(localized: "Speech recognition could not start for \(self.settings.voice.recognitionLocale). Try changing the listening language or turning off Prefer on-device recognition."))
+            }
         }
     }
 
@@ -543,7 +555,7 @@ final class VoiceSessionController {
         liveTranscript = ""
         guard isActive else { return }
         guard !text.isEmpty else {
-            beginListening(turnMode)
+            beginListening(turnMode, resetIdle: false)
             return
         }
 
@@ -590,7 +602,7 @@ final class VoiceSessionController {
     // MARK: Universal mode: thinking, tools, speaking
 
     private func runAgentTurn(_ text: String) {
-        guard let profile = (try? AssistantRuntime.profile(for: .voice)) ?? self.profile else { return }
+        guard let profile = self.profile else { return }
         if conversationTitle.isEmpty { conversationTitle = text }
         let engine = AssistantRuntime.engine(for: profile)
         let foreground = AssistantRuntime.isForeground
@@ -733,12 +745,27 @@ final class VoiceSessionController {
     }
 
     private func afterReply() {
-        guard isActive else { return }
+        guard isActive, !interrupted else { return }
         if settings.voice.continuousConversation {
-            beginListening(.normal)
+            let id = sessionID
+            Task { [weak self] in
+                try? await Task.sleep(for: .milliseconds(220))
+                guard let self, self.isActive, self.sessionID == id, !self.interrupted,
+                      !self.agentRunning, !self.speech.isSpeaking, !self.recognizer.isActive,
+                      ConfirmationCenter.shared.pending == nil else { return }
+                self.beginListening(.normal)
+            }
         } else {
             Task { await stop(reason: .completed) }
         }
+    }
+
+    var canInterruptReply: Bool {
+        isActive && mode == .universal && !interrupted && speech.isSpeaking && currentToolName == nil
+    }
+
+    func interruptReply() {
+        if canInterruptReply { bargeIn() }
     }
 
     /// The user started talking while Omni was speaking.
@@ -760,7 +787,13 @@ final class VoiceSessionController {
                 pendingUserMessage = nil
             }
         }
-        beginListening(.normal)
+        let id = sessionID
+        Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(220))
+            guard let self, self.isActive, self.sessionID == id, !self.interrupted,
+                  !self.speech.isSpeaking, !self.recognizer.isActive else { return }
+            self.beginListening(.normal)
+        }
     }
 
     // MARK: Confirmations

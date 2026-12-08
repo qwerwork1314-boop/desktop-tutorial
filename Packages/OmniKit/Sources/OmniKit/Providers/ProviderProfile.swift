@@ -87,6 +87,8 @@ public enum ProviderKind: String, Codable, Sendable, Hashable, CaseIterable, Ide
         }
     }
 
+    public var supportsSpeechOutput: Bool { self == .miniMax || supportsSpeechEndpoint }
+
     /// Where the user can create an API key.
     public var apiKeyPortal: URL? {
         switch self {

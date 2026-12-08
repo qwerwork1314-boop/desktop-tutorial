@@ -82,11 +82,39 @@ struct VoiceSettings: Codable, Hashable, Sendable {
     /// How long a pause ends your turn, in milliseconds.
     var endOfTurnSilenceMs: Double = 900
     /// Let you interrupt Omni by speaking while it talks.
-    var bargeIn: Bool = true
+    var bargeIn: Bool = false
     /// Keep listening for a follow-up after Omni answers.
     var continuousConversation: Bool = true
     /// Play short start/stop sounds and haptics.
     var feedbackTones: Bool = true
+
+    private enum CodingKeys: String, CodingKey {
+        case mode, recognitionLocale, preferOnDeviceRecognition, speechEngine
+        case englishVoiceIdentifier, chineseVoiceIdentifier, speechRate, endOfTurnSilenceMs
+        case bargeIn = "automaticBargeInOptIn"
+        case continuousConversation, feedbackTones
+    }
+}
+
+extension VoiceSettings {
+    init(from decoder: Decoder) throws {
+        self.init()
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func read<T: Decodable>(_ key: CodingKeys, _ fallback: T) -> T {
+            (try? c.decode(T.self, forKey: key)) ?? fallback
+        }
+        mode = read(.mode, mode)
+        recognitionLocale = read(.recognitionLocale, recognitionLocale)
+        preferOnDeviceRecognition = read(.preferOnDeviceRecognition, preferOnDeviceRecognition)
+        speechEngine = read(.speechEngine, speechEngine)
+        englishVoiceIdentifier = try? c.decodeIfPresent(String.self, forKey: .englishVoiceIdentifier)
+        chineseVoiceIdentifier = try? c.decodeIfPresent(String.self, forKey: .chineseVoiceIdentifier)
+        speechRate = read(.speechRate, speechRate)
+        endOfTurnSilenceMs = read(.endOfTurnSilenceMs, endOfTurnSilenceMs)
+        bargeIn = read(.bargeIn, bargeIn)
+        continuousConversation = read(.continuousConversation, continuousConversation)
+        feedbackTones = read(.feedbackTones, feedbackTones)
+    }
 }
 
 struct IslandSettings: Codable, Hashable, Sendable {

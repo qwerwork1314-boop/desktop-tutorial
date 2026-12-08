@@ -1,9 +1,13 @@
 import AVFoundation
+import OmniKit
 import SwiftUI
 
 struct VoiceSettingsView: View {
     @Environment(SettingsStore.self) private var settings
     @State private var previewSynth = AVSpeechSynthesizer()
+    @State private var previewPlayer: AVAudioPlayer?
+    @State private var previewTask: Task<Void, Never>?
+    @State private var previewError: String?
 
     private static let recognitionLanguages: [(id: String, title: LocalizedStringKey)] = [
         ("en-US", "English (United States)"),
@@ -56,7 +60,13 @@ struct VoiceSettingsView: View {
                     Text("Speaking rate")
                     Slider(value: $settings.settings.voice.speechRate, in: 0.7...1.4, step: 0.05)
                 }
-                Button("Play sample") { playSample() }
+                Button(settings.settings.voice.speechEngine == .provider ? "Test provider voice" : "Play sample") {
+                    playSample()
+                }
+                .disabled(previewTask != nil)
+                if let previewError {
+                    Text(previewError).font(.footnote).foregroundStyle(.red)
+                }
             } header: {
                 Text("Speaking")
             } footer: {
@@ -64,7 +74,11 @@ struct VoiceSettingsView: View {
             }
         }
         .navigationTitle("Voice")
-        .onDisappear { previewSynth.stopSpeaking(at: .immediate) }
+        .onDisappear {
+            previewTask?.cancel()
+            previewPlayer?.stop()
+            previewSynth.stopSpeaking(at: .immediate)
+        }
     }
 
     private func voicePicker(_ title: LocalizedStringKey, language: String, selection: Binding<String?>) -> some View {
@@ -92,6 +106,34 @@ struct VoiceSettingsView: View {
         let voice = settings.settings.voice
         let isChinese = voice.recognitionLocale.hasPrefix("zh")
         let text = isChinese ? "你好，我是 Omni。需要我幫你做什麼？" : "Hi, I'm Omni. What can I do for you?"
+        previewError = nil
+        previewPlayer?.stop()
+        if voice.speechEngine == .provider {
+            guard let profile = settings.profile(for: .speech), profile.kind == .miniMax else {
+                previewError = String(localized: "For a MiniMax preview, choose a MiniMax profile as Speech output in Default models.")
+                return
+            }
+            let credentials = settings.credentials(for: profile)
+            previewTask = Task { @MainActor in
+                defer { previewTask = nil }
+                do {
+                    let data = try await MiniMaxSpeechClient.synthesize(
+                        text, voiceID: profile.voiceName, credentials: credentials,
+                        timeout: profile.timeoutSeconds, baseURL: profile.baseURL
+                    )
+                    try Task.checkCancellation()
+                    let player = try AVAudioPlayer(data: data, fileTypeHint: AVFileType.mp3.rawValue)
+                    previewPlayer = player
+                    if !player.play() {
+                        previewError = String(localized: "Could not start the MiniMax voice preview.")
+                    }
+                } catch {
+                    guard !Task.isCancelled else { return }
+                    previewError = error.localizedDescription
+                }
+            }
+            return
+        }
         let utterance = AVSpeechUtterance(string: text)
         let identifier = isChinese ? voice.chineseVoiceIdentifier : voice.englishVoiceIdentifier
         utterance.voice = identifier.flatMap(AVSpeechSynthesisVoice.init(identifier:)) ?? SpeechOutput.bestVoice(language: isChinese ? "zh-TW" : "en-US")

@@ -124,7 +124,7 @@ struct ModelRolesView: View {
     private func candidates(for role: ModelRole) -> [ProviderProfile] {
         switch role {
         case .realtime: settings.settings.profiles.filter { $0.kind.supportsRealtimeVoice }
-        case .speech: settings.settings.profiles.filter { $0.kind.supportsSpeechEndpoint }
+        case .speech: settings.settings.profiles.filter { $0.kind.supportsSpeechOutput }
         default: settings.settings.profiles
         }
     }

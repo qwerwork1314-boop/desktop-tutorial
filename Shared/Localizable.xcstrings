@@ -911,6 +911,16 @@
         }
       }
     },
+    "Could not start the MiniMax voice preview.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法播放 MiniMax 試聽。"
+          }
+        }
+      }
+    },
     "Create a shortcut: Take Screenshot → Analyze Image with Omni.": {
       "localizations": {
         "zh-Hant": {
@@ -1431,6 +1441,16 @@
         }
       }
     },
+    "For a MiniMax preview, choose a MiniMax profile as Speech output in Default models.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "若要試聽 MiniMax，請先在「預設模型」把「語音輸出」設為 MiniMax。"
+          }
+        }
+      }
+    },
     "Forever": {
       "localizations": {
         "zh-Hant": {
@@ -1697,6 +1717,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "說話即可打斷"
+          }
+        }
+      }
+    },
+    "Interrupt reply": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打斷回覆"
           }
         }
       }
@@ -2037,6 +2067,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "MiniMax 推薦模型"
+          }
+        }
+      }
+    },
+    "MiniMax speech": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MiniMax 語音"
+          }
+        }
+      }
+    },
+    "MiniMax voice ID": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MiniMax 音色 ID"
           }
         }
       }
@@ -3121,6 +3171,16 @@
         }
       }
     },
+    "Set a working Voice conversation or Text chat model in Settings › Default models. %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請在「設定 › 預設模型」設定可用的語音對話或文字聊天模型。%@"
+          }
+        }
+      }
+    },
     "Settings": {
       "localizations": {
         "zh-Hant": {
@@ -3307,6 +3367,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "語音辨識"
+          }
+        }
+      }
+    },
+    "Speech recognition could not start for %@. Try changing the listening language or turning off Prefer on-device recognition.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法啟動 %@ 的語音辨識。請試著更換辨識語言，或關閉「優先使用裝置端辨識」。"
           }
         }
       }
@@ -3647,6 +3717,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "測試輸入（JSON）"
+          }
+        }
+      }
+    },
+    "Test provider voice": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "試聽供應商音色"
           }
         }
       }
@@ -4157,6 +4237,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "語音對話"
+          }
+        }
+      }
+    },
+    "Voice is using your Text chat model.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音目前使用你的文字聊天模型。"
           }
         }
       }
